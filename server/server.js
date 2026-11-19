@@ -323,7 +323,9 @@ function cleanSkill(x) {
   const name = str(x.name, 120); if (!name) return null;
   return { id: str(x.id, 40) || uid(), name, slug: str(x.slug, 160), category: str(x.category, 30) || "技能", version: str(x.version, 30), summary: str(x.summary, 600),
     features: (Array.isArray(x.features) ? x.features : String(x.features || "").split("\n")).map(f => str(String(f), 120)).filter(Boolean).slice(0, 8),
-    url: safeUrl(x.url), download: safeUrl(x.download), install: str(x.install, 600) };
+    url: safeUrl(x.url), download: safeUrl(x.download), install: str(x.install, 600),
+    icon: /^https:\/\//i.test(str(x.icon, 500)) ? str(x.icon, 500) : "", hub: str(x.hub, 160),
+    downloads: Number.isFinite(+x.downloads) && x.downloads !== "" && x.downloads != null ? Math.max(0, Math.floor(+x.downloads)) : null, syncedAt: str(x.syncedAt, 40) };
 }
 function cleanWork(x) {
   const title = str(x.title, 120); if (!title) return null;
@@ -372,7 +374,8 @@ function readSkillMeta(file) {
     const fm = (md.match(/^---\s*\n([\s\S]*?)\n---/) || [])[1] || "";
     const field = n => { const m = fm.match(new RegExp("^" + n + "\\s*:\\s*(.+)$", "mi")); return m ? m[1].trim().replace(/^["']|["']$/g, "") : ""; };
     const heads = [...md.replace(/^---[\s\S]*?\n---/, "").matchAll(/^#{2,3}\s+(.+)$/gm)].map(m => m[1].trim()).filter(h => h.length <= 40).slice(0, 4);
-    return { name: field("name"), summary: field("description"), version: field("version"), features: heads, folder: e.entryName.split("/").slice(-2, -1)[0] || "" };
+    const all = [...md.replace(/^---[\s\S]*?\n---/, "").matchAll(/^#{2,3}\s+(.+)$/gm)].map(m => m[1].trim().replace(/^[0-9一二三四五六七八九十]+[、.．)）]\s*/, "")).filter(h => h.length <= 30);
+    return { name: field("name"), summary: field("description"), version: field("version"), features: heads, featuresAll: [...new Set(all)], folder: e.entryName.split("/").slice(-2, -1)[0] || "" };
   } catch { return null; }
 }
 app.post("/api/admin/catalog/upload", requireAdmin, assetUpload.single("file"), (req, res) => {
@@ -381,6 +384,76 @@ app.post("/api/admin/catalog/upload", requireAdmin, assetUpload.single("file"), 
   const meta = /\.(zip|skill)$/i.test(req.file.filename) ? readSkillMeta(req.file.path) : null;
   res.json({ ok: true, url, name: req.file.originalname, size: req.file.size, meta });
 });
+
+/* ---------------- SkillHub 自动抓取（名称、说明、版本、分类、下载量） ---------------- */
+const SKILLHUB_WEB = (process.env.SKILLHUB_WEB || "https://skillhub.cn").replace(/\/+$/, "");
+const SKILLHUB_API = (process.env.SKILLHUB_API || "https://api.skillhub.cn").replace(/\/+$/, "");
+const HUB_CATS = { education: "教育学习", "office-efficiency": "办公效率", development: "开发编程", "data-analysis": "数据分析", design: "设计创作", writing: "写作创作", marketing: "营销运营", finance: "金融财务", productivity: "效率工具", research: "学术科研", life: "生活服务" };
+// 支持 https://skillhub.cn/skills/user_xxx/slug、@user_xxx/slug、下载链接 ?slug=@user_xxx/slug
+function parseHubRef(input) {
+  const t = String(input || "").trim();
+  let m = t.match(/skillhub\.cn\/skills\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)/) || t.match(/slug=@?([A-Za-z0-9_.-]+)(?:\/|%2F)([A-Za-z0-9_.-]+)/i) || t.match(/^@?([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)$/);
+  return m ? { ns: m[1], slug: m[2], ref: m[1] + "/" + m[2] } : null;
+}
+async function fetchText(url, ms = 15000) {
+  const r = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 (compatible; NexAI-Salon/1.0)", Accept: "text/html,application/json" }, signal: AbortSignal.timeout(ms) });
+  if (!r.ok) throw new Error("SkillHub 返回 " + r.status);
+  return r.text();
+}
+async function fetchSkillHub(input, withFeatures = true) {
+  const ref = parseHubRef(input); if (!ref) throw new Error("请粘贴 SkillHub 技能页网址，例如 https://skillhub.cn/skills/user_xxx/技能名");
+  const page = SKILLHUB_WEB + "/skills/" + ref.ns + "/" + ref.slug;
+  const html = await fetchText(page);
+  const i = html.indexOf("window.__SSG_DATA__"); if (i < 0) throw new Error("没有读到技能数据，请确认网址正确");
+  const j = html.indexOf("</script>", i);
+  const raw = html.slice(html.indexOf("=", i) + 1, j).trim().replace(/;\s*$/, "");
+  let data; try { data = JSON.parse(raw); } catch { throw new Error("技能数据格式变化，暂时无法解析"); }
+  const det = data.rawSkillDetail || data.skillDetail || {}; const sk = det.skill || {}; const st = sk.stats || {};
+  if (!sk.displayName && !sk.slug) throw new Error("这个技能不存在或尚未公开");
+  const canon = (det.namespace && det.namespace.canonicalName) || "@" + ref.ref;
+  const subs = (sk.subCategories || []).map(x => x && x.name).filter(Boolean);
+  const version = (det.latestVersion && det.latestVersion.version) || (sk.tags && sk.tags.latest) || "";
+  const info = {
+    name: sk.displayName || ref.slug, slug: ref.slug, hub: ref.ref,
+    category: HUB_CATS[sk.category] || subs[0] || "技能", tags: subs,
+    version: version ? "v" + String(version).replace(/^v/i, "") : "",
+    summary: sk.summary_zh || sk.summary || "", icon: /^https:\/\//.test(sk.iconUrl || "") ? sk.iconUrl : "",
+    downloads: Number(st.downloads) || 0, installs: Number(st.installs) || 0, stars: Number(st.stars) || 0,
+    url: page.replace(SKILLHUB_WEB, "https://skillhub.cn"), download: "https://api.skillhub.cn/api/v1/download?slug=" + canon,
+    install: `请根据 https://skillhub.cn/install/skillhub.md，安装 ${canon}。`, syncedAt: now(), features: subs.slice(0, 4)
+  };
+  if (withFeatures) { // 下载 Zip 读取 SKILL.md 的小标题作为“主要功能”
+    try {
+      const r = await fetch(SKILLHUB_API + "/api/v1/download?slug=" + encodeURIComponent(canon), { signal: AbortSignal.timeout(20000) });
+      const len = Number(r.headers.get("content-length") || 0);
+      if (r.ok && (!len || len < 15 * 1024 * 1024)) {
+        const tmp = path.join(CAT_DIR, "hub-" + uid() + ".zip"); await fsp.writeFile(tmp, Buffer.from(await r.arrayBuffer()));
+        const meta = readSkillMeta(tmp); await fsp.rm(tmp, { force: true });
+        const skip = /^(概述|简介|说明|使用说明|使用方法|触发|触发条件|何时使用|when to use|overview|usage|instructions|注意事项|边界|限制|输出|示例|参考|references?|resources?)$/i;
+        const feats = meta && meta.featuresAll ? meta.featuresAll.filter(h => !skip.test(h.replace(/[：:]\s*$/, ""))).slice(0, 6) : [];
+        if (feats.length >= 2) info.features = feats;
+      }
+    } catch { /* 读不到 Zip 不影响基本信息 */ }
+  }
+  return info;
+}
+app.post("/api/admin/skillhub/fetch", requireAdmin, json, async (req, res) => {
+  try { res.json(await fetchSkillHub(req.body && req.body.url)); }
+  catch (e) { res.status(400).json({ error: e.name === "TimeoutError" ? "连接 SkillHub 超时，请稍后再试" : e.message }); }
+});
+// 刷新所有来自 SkillHub 的技能的下载量与版本
+async function refreshHubStats() {
+  let n = 0;
+  for (const x of catalog.skills) {
+    const ref = x.hub || (parseHubRef(x.url) || {}).ref; if (!ref) continue;
+    try { const info = await fetchSkillHub(ref, false); x.hub = info.hub; x.downloads = info.downloads; x.syncedAt = info.syncedAt; if (info.version) x.version = info.version; if (!x.icon && info.icon) x.icon = info.icon; n++; }
+    catch (e) { console.warn("SkillHub 刷新失败", ref, e.message); }
+    await new Promise(r => setTimeout(r, 800));
+  }
+  if (n) await writeJSON(CATALOG.skills.file, catalog.skills);
+  return n;
+}
+app.post("/api/admin/skillhub/refresh", requireAdmin, async (req, res) => { const n = await refreshHubStats(); res.json({ ok: true, updated: n, skills: catalog.skills }); });
 app.use("/files", express.static(ASSET_DIR, { fallthrough: false, setHeaders(res, file) { res.setHeader("Cache-Control", "public, max-age=86400"); if (/\.(zip|skill|docx?|pptx?|md)$/i.test(file)) res.setHeader("Content-Disposition", "attachment"); } }));
 
 app.use("/api", (req, res) => res.status(404).json({ error: "接口不存在" }));
@@ -399,5 +472,7 @@ app.use((req, res) => res.status(404).type("html").send("<!doctype html><meta ch
 
 (async () => {
   await loadConfig(); await loadKB(); await loadCatalog(); await pruneAssets();
+  // 启动 1 分钟后刷新一次 SkillHub 下载量，之后每 6 小时一次
+  setTimeout(() => refreshHubStats().catch(() => {}), 60 * 1000); setInterval(() => refreshHubStats().catch(() => {}), 6 * 3600 * 1000);
   app.listen(PORT, () => console.log(`NexAI salon server on :${PORT}  public=${PUBLIC_DIR}  data=${DATA_DIR}`));
 })();

@@ -69,6 +69,11 @@ dialog::backdrop{background:rgba(40,20,5,.35);backdrop-filter:blur(6px)}
 .lk{display:grid;grid-template-columns:110px minmax(0,1fr) 140px auto;gap:6px;margin-top:6px}.lk input{padding:8px 10px}
 @media(max-width:640px){.lk{grid-template-columns:1fr 1fr}.ci{grid-template-columns:minmax(0,1fr)}.ci .mv{flex-direction:row}}
 .chk{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13.5px;color:var(--ink)}
+.hubbox{padding:14px;border-radius:14px;background:#fff6ee;border:1px solid #f2d6bf;margin-bottom:6px}
+details.manual{margin-top:10px}details.manual summary{cursor:pointer;font-size:13px;color:var(--deep);padding:4px 0}
+.ci .ic{width:34px;height:34px;border-radius:9px;object-fit:cover;background:#f2ece4;flex:none}
+.ci .ttl{display:flex;gap:10px;align-items:center;min-width:0}.ci .ttl>div{min-width:0}
+.dl{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:99px;background:#e3f4ea;color:var(--ok);margin-left:6px;font-weight:400}
 </style>
 </head>
 <body>
@@ -169,8 +174,8 @@ dialog::backdrop{background:rgba(40,20,5,.35);backdrop-filter:blur(6px)}
   <!-- Skill 商店 -->
   <section class="panel" id="p-skills">
     <h2>Skill 商店</h2>
-    <p class="lead">这里的内容就是首页右上角“Skill 商店”展示的列表。可以上传 Skill 压缩包（zip，系统会读取其中的 SKILL.md 自动填写名称和说明），也可以只填 SkillHub 等外部链接。用 ↑↓ 调整顺序，改动保存后首页立即生效。</p>
-    <div class="row"><button class="btn sm" id="skAdd">＋ 上架新 Skill</button><span class="stat" id="skCount"></span></div>
+    <p class="lead">这里的内容就是首页右上角“Skill 商店”展示的列表。上架时只要粘贴 SkillHub 技能页网址，系统会自动抓取名称、功能说明、版本、分类、下载地址、安装提示词和下载量；下载量每 6 小时自动更新一次，也可以手动刷新。不在 SkillHub 的技能可以上传压缩包。用 ↑↓ 调整顺序，保存后首页立即生效。</p>
+    <div class="row"><button class="btn sm" id="skAdd">＋ 上架新 Skill</button><button class="btn ghost sm" id="skRefresh">刷新 SkillHub 下载量</button><span class="stat" id="skCount"></span></div>
     <div class="cat-list" id="skList"></div>
     <div class="msg" id="skMsg"></div>
   </section>
@@ -203,12 +208,20 @@ dialog::backdrop{background:rgba(40,20,5,.35);backdrop-filter:blur(6px)}
 
 <dialog id="skEdit"><div class="dh"><b id="skEditTitle">上架 Skill</b><button class="btn ghost sm" data-close>关闭</button></div>
   <div class="db">
-    <label>Skill 压缩包（可选，zip / .skill，不超过 50MB）</label>
+    <div class="hubbox">
+      <label style="margin-top:0">SkillHub 网址（推荐：粘贴后自动抓取名称、说明、版本、分类和下载量）</label>
+      <div class="row" style="flex-wrap:nowrap"><input type="text" id="skHub" placeholder="https://skillhub.cn/skills/user_19ceba97/技能名" style="flex:1"><button class="btn sm" type="button" id="skHubGo">抓取</button></div>
+      <div class="hint" id="skHubInfo" style="margin-top:6px">也可以粘贴“@user_xxx/技能名”。抓取后下方信息会自动填好，可再手动修改。</div>
+    </div>
+    <details class="manual"><summary>不在 SkillHub？改为上传 Skill 压缩包</summary>
+    <label>Skill 压缩包（zip / .skill，不超过 50MB）</label>
     <div class="file-pick"><button class="btn ghost sm" type="button" id="skFileBtn">选择文件上传</button><span class="hint" id="skFileInfo" style="margin:0">上传后自动填写“下载地址”，并读取 SKILL.md 中的名称和说明</span><input type="file" id="skFile" hidden accept=".zip,.skill"></div>
+    </details>
     <div class="grid2" style="gap:12px">
       <div><label>名称 *</label><input type="text" id="skName"></div>
       <div><label>分类</label><input type="text" id="skCat" list="skCats" placeholder="如：教育学习 / 竞赛申报 / 办公写作"><datalist id="skCats"></datalist></div>
       <div><label>版本</label><input type="text" id="skVer" placeholder="v1.0.0"></div>
+      <div><label>下载量（来自 SkillHub，每 6 小时自动更新）</label><input type="text" id="skDls" readonly placeholder="抓取后显示" style="background:#f6f1ea"></div>
       <div><label>标识（slug，可不填）</label><input type="text" id="skSlug"></div>
     </div>
     <label>功能说明 *</label><textarea id="skSum" style="min-height:80px" placeholder="一两句话说明这个 Skill 能做什么"></textarea>
@@ -314,7 +327,7 @@ async function loadCat(k){try{CAT[k]=await api("/api/admin/catalog/"+k);(k==="sk
 async function saveCat(k,msgEl){await api("/api/admin/catalog/"+k,{method:"PUT",body:JSON.stringify(CAT[k])});(k==="skills"?renderSk:renderWk)();if(msgEl)say(msgEl,"已保存，首页已更新",true)}
 function mvBtns(i,n){return `<div class="mv"><button data-up="${i}" ${i?"":"disabled"} aria-label="上移">↑</button><button data-down="${i}" ${i<n-1?"":"disabled"} aria-label="下移">↓</button></div>`}
 function renderSk(){const L=CAT.skills;$("#skCount").innerHTML=`<b>${L.length}</b>个 Skill`;
-  $("#skList").innerHTML=L.length?L.map((x,i)=>`<div class="ci">${mvBtns(i,L.length)}<div><b>${esc(x.name)}</b><div class="meta"><span class="tag">${esc(x.category||"技能")}</span>${x.version?esc(x.version)+" · ":""}${x.download?(x.download.startsWith("/files/")?"本站压缩包":"外部下载"):"无下载"} · ${esc(x.summary)}</div></div><div class="ops"><button class="btn ghost sm" data-edit="${i}">编辑</button></div></div>`).join(""):'<p class="hint">还没有 Skill，点“上架新 Skill”添加。</p>';
+  $("#skList").innerHTML=L.length?L.map((x,i)=>`<div class="ci">${mvBtns(i,L.length)}<div class="ttl">${x.icon?`<img class="ic" src="${esc(x.icon)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:""}<div><b>${esc(x.name)}${x.downloads!=null?`<span class="dl">${x.downloads} 次下载</span>`:""}</b><div class="meta"><span class="tag">${esc(x.category||"技能")}</span>${x.version?esc(x.version)+" · ":""}${x.hub?"SkillHub":(x.download?(x.download.startsWith("/files/")?"本站压缩包":"外部下载"):"无下载")} · ${esc(x.summary)}</div></div></div><div class="ops"><button class="btn ghost sm" data-edit="${i}">编辑</button></div></div>`).join(""):'<p class="hint">还没有 Skill，点“上架新 Skill”添加。</p>';
   $("#skCats").innerHTML=[...new Set(L.map(x=>x.category).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join("")}
 function renderWk(){const L=CAT.works;$("#wkCount").innerHTML=`<b>${L.length}</b>个作品`;
   $("#wkList").innerHTML=L.length?L.map((x,i)=>`<div class="ci${x.featured?" feat":""}">${mvBtns(i,L.length)}<div><b>${esc(x.title)}${x.featured?' <span class="tag st-ready">置顶</span>':""}</b><div class="meta"><span class="tag">${esc(x.category||"作品")}</span>${(x.links||[]).map(l=>esc(l.label)).join(" · ")||"无链接"} · ${esc(x.summary)}</div></div><div class="ops"><button class="btn ghost sm" data-edit="${i}">编辑</button></div></div>`).join(""):'<p class="hint">还没有作品，点“上传新作品”添加。</p>';
@@ -333,7 +346,21 @@ const fmtSize=n=>n>1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/
 function openSk(i){skCur=i;const x=i>=0?CAT.skills[i]:{};$("#skEditTitle").textContent=i>=0?"编辑 Skill":"上架新 Skill";$("#skDel").style.display=i>=0?"":"none";
   $("#skName").value=x.name||"";$("#skCat").value=x.category||"";$("#skVer").value=x.version||"";$("#skSlug").value=x.slug||"";$("#skSum").value=x.summary||"";
   $("#skFeat").value=(x.features||[]).join("\n");$("#skDl").value=x.download||"";$("#skUrl").value=x.url||"";$("#skInst").value=x.install||"";
-  $("#skFileInfo").textContent="上传后自动填写“下载地址”，并读取 SKILL.md 中的名称和说明";$("#skEdMsg").textContent="";$("#skEdit").showModal()}
+  skExtra={hub:x.hub||"",icon:x.icon||"",downloads:x.downloads??null,syncedAt:x.syncedAt||""};$("#skHub").value=x.hub?x.url||("https://skillhub.cn/skills/"+x.hub):(/skillhub\.cn\/skills\//.test(x.url||"")?x.url:"");
+  $("#skDls").value=x.downloads!=null?x.downloads+" 次":"";$("#skHubInfo").textContent="也可以粘贴“@user_xxx/技能名”。抓取后下方信息会自动填好，可再手动修改。";
+  $("#skFileInfo").textContent="上传后自动填写“下载地址”，并读取 SKILL.md 中的名称和说明";$("#skEdMsg").textContent="";$("#skEdit").showModal();if(i<0)setTimeout(()=>$("#skHub").focus(),50)}
+let skExtra={};
+async function hubFetch(){const u=$("#skHub").value.trim();if(!u)return say($("#skEdMsg"),"请先粘贴 SkillHub 网址");const info=$("#skHubInfo"),btn=$("#skHubGo");btn.disabled=true;info.textContent="正在从 SkillHub 抓取…";
+  try{const j=await api("/api/admin/skillhub/fetch",{method:"POST",body:JSON.stringify({url:u})});
+    $("#skName").value=j.name;$("#skCat").value=j.category;$("#skVer").value=j.version;$("#skSlug").value=j.slug;$("#skSum").value=j.summary;$("#skFeat").value=(j.features||[]).join("\n");
+    $("#skDl").value=j.download;$("#skUrl").value=j.url;$("#skInst").value=j.install;$("#skHub").value=j.url;$("#skDls").value=j.downloads+" 次";
+    skExtra={hub:j.hub,icon:j.icon,downloads:j.downloads,syncedAt:j.syncedAt};
+    info.textContent=`已抓取：${j.name}（${j.version||"无版本号"}，${j.downloads} 次下载）。确认无误后点“保存”。`;const dup=CAT.skills.findIndex((s,k)=>k!==skCur&&(s.hub===j.hub||(s.url||"").endsWith("/"+j.hub)));if(dup>=0)say($("#skEdMsg"),`注意：列表里已有这个技能（第 ${dup+1} 条“${CAT.skills[dup].name}”），保存会再新增一条。如只想更新，请关闭后编辑原条目。`);$("#skEdMsg").textContent=""}
+  catch(e){info.textContent="";say($("#skEdMsg"),e.message)}finally{btn.disabled=false}}
+$("#skHubGo").onclick=hubFetch;
+$("#skHub").addEventListener("paste",()=>setTimeout(()=>{if(/skillhub\.cn\/skills\/|^@?[\w.-]+\/[\w.-]+$/.test($("#skHub").value.trim()))hubFetch()},30));
+$("#skHub").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();hubFetch()}});
+$("#skRefresh").onclick=async()=>{const b=$("#skRefresh");b.disabled=true;b.textContent="正在刷新…";try{const j=await api("/api/admin/skillhub/refresh",{method:"POST"});CAT.skills=j.skills;renderSk();say($("#skMsg"),`已更新 ${j.updated} 个 SkillHub 技能的下载量`,true)}catch(e){say($("#skMsg"),e.message)}finally{b.disabled=false;b.textContent="刷新 SkillHub 下载量"}};
 $("#skAdd").onclick=()=>openSk(-1);
 $("#skFileBtn").onclick=()=>$("#skFile").click();
 const genInstall=()=>{const dl=$("#skDl").value.trim();if(!dl)return "";const abs=dl.startsWith("/")?location.origin+dl:dl;return `请从 ${abs} 下载“${$("#skName").value.trim()||"这个 Skill"}”的压缩包，解压后安装到你的 Skills 目录（Claude Code 为 ~/.claude/skills/），安装完成后告诉我它能做什么。`};
@@ -344,7 +371,8 @@ $("#skFile").onchange=async()=>{const f=$("#skFile").files[0];$("#skFile").value
     else info.textContent+="（未找到 SKILL.md，请手动填写说明）";
     if(!$("#skInst").value||/^请从 /.test($("#skInst").value))$("#skInst").value=genInstall()}catch(e){info.textContent="";say($("#skEdMsg"),e.message)}};
 $("#skSave").onclick=async()=>{const x={id:skCur>=0?CAT.skills[skCur].id:undefined,name:$("#skName").value.trim(),category:$("#skCat").value.trim(),version:$("#skVer").value.trim(),slug:$("#skSlug").value.trim(),
-    summary:$("#skSum").value.trim(),features:$("#skFeat").value.split("\n").map(s=>s.trim()).filter(Boolean),download:$("#skDl").value.trim(),url:$("#skUrl").value.trim(),install:$("#skInst").value.trim()};
+    summary:$("#skSum").value.trim(),features:$("#skFeat").value.split("\n").map(s=>s.trim()).filter(Boolean),download:$("#skDl").value.trim(),url:$("#skUrl").value.trim(),install:$("#skInst").value.trim(),...skExtra};
+  if(x.hub&&!/skillhub\.cn/.test(x.url+x.download)){x.hub="";x.downloads=null;x.icon=""}
   if(!x.name||!x.summary)return say($("#skEdMsg"),"请填写名称和功能说明");if(!isUrl(x.download)||!isUrl(x.url))return say($("#skEdMsg"),"地址需以 http:// 或 https:// 开头");
   const bak=CAT.skills.slice();if(skCur>=0)CAT.skills[skCur]=x;else CAT.skills.unshift(x);
   try{await saveCat("skills",$("#skMsg"));$("#skEdit").close()}catch(e){CAT.skills=bak;say($("#skEdMsg"),e.message)}};
