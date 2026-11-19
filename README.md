@@ -46,9 +46,12 @@ docker run -d --name nexai-salon --restart unless-stopped -p 8080:80 -v /opt/sal
 - API Key 只保存在服务器 `/data/config.json`，界面只显示脱敏后的值，前端接口不返回 Key。
 - 本地运行：`cd server && npm ci && PUBLIC_DIR=../dist DATA_DIR=./data PORT=8080 node server.js`。
 
-## Skill 商店
+## Skill 商店与智能体作品
 
-右上角“Skill 商店”列出朱丽叶老师在 SkillHub 上架的技能，每个技能都有功能说明、“下载 Zip”和“复制安装提示词”（粘贴给 WorkBuddy、Claude、Codex 等 AI 助手即可自动安装）。技能数据是静态文件 `dist/portal-assets/skills.json`，不经过后台；新增技能时改这个文件并推送即可。
+首页右上角“Skill 商店”“智能体作品”的内容都在管理后台维护：
+- 后台“Skill 商店”：上架、编辑、下架、排序 Skill。可上传 Skill 压缩包（zip / .skill，≤50MB），系统读取包内 SKILL.md 自动填写名称、说明和版本，并生成下载地址和安装提示词；也可以只填 SkillHub 等外部链接。
+- 后台“智能体作品”：上传、编辑、删除、排序作品，设置演示地址、GitHub 地址、其他链接，可上传攻略 PDF 等附件，勾选“置顶推荐”显示为大卡片。
+- 数据保存在 `/data/catalog/`（skills.json、works.json、files/ 上传文件），升级镜像不丢失；首次启动时从 `dist/portal-assets/skills.json`、`works.json` 导入初始内容，之后以后台数据为准。条目删除后其上传文件会自动清理。
 
 ## 交互与适配
 

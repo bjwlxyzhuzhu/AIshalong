@@ -12,6 +12,7 @@ const crypto = require("crypto");
 const express = require("express");
 const multer = require("multer");
 const compression = require("compression");
+const AdmZip = require("adm-zip");
 
 const PORT = Number(process.env.PORT || 80);
 const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(__dirname, "data"));
@@ -307,8 +308,83 @@ app.delete("/api/admin/kb/:id", requireAdmin, async (req, res) => {
   await saveKB(); res.json({ ok: true });
 });
 
+/* ---------------- Skill 商店 / 智能体作品（后台维护，首页右上角展示） ---------------- */
+const CAT_DIR = path.join(DATA_DIR, "catalog");
+const ASSET_DIR = path.join(CAT_DIR, "files");
+const CATALOG = {
+  skills: { file: path.join(CAT_DIR, "skills.json"), seed: path.join(PUBLIC_DIR, "portal-assets", "skills.json") },
+  works: { file: path.join(CAT_DIR, "works.json"), seed: path.join(PUBLIC_DIR, "portal-assets", "works.json") }
+};
+const catalog = { skills: [], works: [] };
+const str = (v, n = 400) => (typeof v === "string" ? v.trim().slice(0, n) : "");
+// 只允许 http(s) 链接、站内相对路径和后台上传文件，拒绝 javascript: 等
+const safeUrl = v => { const u = str(v, 1000); return /^(https?:\/\/|\.\/|\/(?!\/))/i.test(u) ? u : ""; };
+function cleanSkill(x) {
+  const name = str(x.name, 120); if (!name) return null;
+  return { id: str(x.id, 40) || uid(), name, slug: str(x.slug, 160), category: str(x.category, 30) || "技能", version: str(x.version, 30), summary: str(x.summary, 600),
+    features: (Array.isArray(x.features) ? x.features : String(x.features || "").split("\n")).map(f => str(String(f), 120)).filter(Boolean).slice(0, 8),
+    url: safeUrl(x.url), download: safeUrl(x.download), install: str(x.install, 600) };
+}
+function cleanWork(x) {
+  const title = str(x.title, 120); if (!title) return null;
+  const links = (Array.isArray(x.links) ? x.links : []).map(l => ({ label: str(l && l.label, 20), url: safeUrl(l && l.url), download: str(l && l.download, 120) }))
+    .filter(l => l.label && l.url).map(l => (l.download ? l : { label: l.label, url: l.url })).slice(0, 6);
+  return { id: str(x.id, 40) || uid(), title, subtitle: str(x.subtitle, 120), category: str(x.category, 20), tag: str(x.tag, 40), summary: str(x.summary, 800), featured: !!x.featured, links };
+}
+const CLEAN = { skills: cleanSkill, works: cleanWork };
+async function loadCatalog() {
+  await fsp.mkdir(ASSET_DIR, { recursive: true });
+  for (const k of Object.keys(CATALOG)) {
+    let data = await readJSON(CATALOG[k].file, null);
+    if (!Array.isArray(data)) { data = await readJSON(CATALOG[k].seed, []); data = data.map(CLEAN[k]).filter(Boolean); await writeJSON(CATALOG[k].file, data); }
+    catalog[k] = data;
+  }
+}
+// 清理已不被任何条目引用的上传文件
+async function pruneAssets() {
+  const used = new Set(JSON.stringify(catalog).match(/\/files\/[A-Za-z0-9_-]+\.[a-z0-9]+/g) || []);
+  for (const f of await fsp.readdir(ASSET_DIR).catch(() => [])) if (!used.has("/files/" + f)) await fsp.rm(path.join(ASSET_DIR, f), { force: true });
+}
+app.get("/api/skills", (req, res) => { res.setHeader("Cache-Control", "no-cache"); res.json(catalog.skills); });
+app.get("/api/works", (req, res) => { res.setHeader("Cache-Control", "no-cache"); res.json(catalog.works); });
+app.get("/api/admin/catalog/:kind", requireAdmin, (req, res) => { const k = req.params.kind; CATALOG[k] ? res.json(catalog[k]) : res.status(404).json({ error: "类型不存在" }); });
+app.put("/api/admin/catalog/:kind", requireAdmin, express.json({ limit: "4mb" }), async (req, res) => {
+  const k = req.params.kind; if (!CATALOG[k]) return res.status(404).json({ error: "类型不存在" });
+  if (!Array.isArray(req.body)) return res.status(400).json({ error: "数据格式不对" });
+  const list = req.body.slice(0, 200).map(CLEAN[k]);
+  if (list.some(x => !x)) return res.status(400).json({ error: k === "skills" ? "每个 Skill 都需要填写名称" : "每个作品都需要填写名称" });
+  catalog[k] = list; await writeJSON(CATALOG[k].file, list); await pruneAssets();
+  res.json({ ok: true, count: list.length });
+});
+const ASSET_EXT = /\.(zip|skill|pdf|png|jpe?g|webp|gif|md|docx?|pptx?)$/i;
+const assetUpload = multer({
+  storage: multer.diskStorage({ destination: (req, f, cb) => fs.mkdir(ASSET_DIR, { recursive: true }, err => cb(err, ASSET_DIR)), filename: (req, f, cb) => cb(null, uid() + (path.extname(f.originalname).toLowerCase().replace(/[^.a-z0-9]/g, "") || ".bin")) }),
+  limits: { fileSize: 50 * 1024 * 1024, files: 1 },
+  fileFilter: (req, f, cb) => { f.originalname = Buffer.from(f.originalname, "latin1").toString("utf8"); cb(null, ASSET_EXT.test(f.originalname)); }
+});
+// 读取 Skill 包里的 SKILL.md 头信息，自动填写名称与说明
+function readSkillMeta(file) {
+  try {
+    const zip = new AdmZip(file);
+    const e = zip.getEntries().filter(x => /(^|\/)SKILL\.md$/i.test(x.entryName)).sort((a, b) => a.entryName.length - b.entryName.length)[0];
+    if (!e) return null;
+    const md = e.getData().toString("utf8").slice(0, 20000);
+    const fm = (md.match(/^---\s*\n([\s\S]*?)\n---/) || [])[1] || "";
+    const field = n => { const m = fm.match(new RegExp("^" + n + "\\s*:\\s*(.+)$", "mi")); return m ? m[1].trim().replace(/^["']|["']$/g, "") : ""; };
+    const heads = [...md.replace(/^---[\s\S]*?\n---/, "").matchAll(/^#{2,3}\s+(.+)$/gm)].map(m => m[1].trim()).filter(h => h.length <= 40).slice(0, 4);
+    return { name: field("name"), summary: field("description"), version: field("version"), features: heads, folder: e.entryName.split("/").slice(-2, -1)[0] || "" };
+  } catch { return null; }
+}
+app.post("/api/admin/catalog/upload", requireAdmin, assetUpload.single("file"), (req, res) => {
+  if (!req.file) return res.status(400).json({ error: "文件格式不支持（可上传 zip / skill / pdf / 图片 / md / Word / PPT）" });
+  const url = "/files/" + req.file.filename;
+  const meta = /\.(zip|skill)$/i.test(req.file.filename) ? readSkillMeta(req.file.path) : null;
+  res.json({ ok: true, url, name: req.file.originalname, size: req.file.size, meta });
+});
+app.use("/files", express.static(ASSET_DIR, { fallthrough: false, setHeaders(res, file) { res.setHeader("Cache-Control", "public, max-age=86400"); if (/\.(zip|skill|docx?|pptx?|md)$/i.test(file)) res.setHeader("Content-Disposition", "attachment"); } }));
+
 app.use("/api", (req, res) => res.status(404).json({ error: "接口不存在" }));
-app.use((err, req, res, next) => { console.error(err); res.status(err.code === "LIMIT_FILE_SIZE" ? 413 : 500).json({ error: err.code === "LIMIT_FILE_SIZE" ? "文件过大（单个文件不超过 20MB）" : "服务器错误" }); });
+app.use((err, req, res, next) => { const st = err.code === "LIMIT_FILE_SIZE" ? 413 : (err.status || err.statusCode || 500); if (st >= 500) console.error(err); if (st === 404) return res.status(404).json({ error: "文件不存在" }); res.status(st).json({ error: err.code === "LIMIT_FILE_SIZE" ? (req.path.includes("/catalog/") ? "文件过大（单个文件不超过 50MB）" : "文件过大（单个文件不超过 20MB）") : "服务器错误" }); });
 
 /* 静态站点 */
 app.use(express.static(PUBLIC_DIR, {
@@ -322,6 +398,6 @@ app.use(express.static(PUBLIC_DIR, {
 app.use((req, res) => res.status(404).type("html").send("<!doctype html><meta charset=utf-8><title>404</title><p style='font:16px system-ui;padding:40px'>页面不存在。<a href='/'>返回首页</a></p>"));
 
 (async () => {
-  await loadConfig(); await loadKB();
+  await loadConfig(); await loadKB(); await loadCatalog(); await pruneAssets();
   app.listen(PORT, () => console.log(`NexAI salon server on :${PORT}  public=${PUBLIC_DIR}  data=${DATA_DIR}`));
 })();

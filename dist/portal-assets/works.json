@@ -1,0 +1,245 @@
+[
+ {
+  "title": "AI实验室安全仿真演练",
+  "subtitle": "智安工坊 · 学生版",
+  "category": "新上线",
+  "tag": "虚拟仿真实验",
+  "summary": "人工智能实验安全风险识别与应急处置虚拟仿真实验：5 大关卡、24 步任务、满分 100，三维机房场景中完成准入、数据安全、智能体越权拦截与应急处置。",
+  "featured": true,
+  "links": [
+   {
+    "label": "演示",
+    "url": "https://shiyanshi.app.tokenone.work/"
+   },
+   {
+    "label": "GitHub",
+    "url": "https://github.com/bjwlxyzhuzhu/shiyanshi"
+   },
+   {
+    "label": "下载攻略",
+    "url": "./portal-assets/zhian-guide.pdf",
+    "download": "智安工坊通关攻略.pdf"
+   }
+  ]
+ },
+ {
+  "title": "银行智能体超市",
+  "subtitle": "银行员工减负 · 培训演示版",
+  "category": "新上线",
+  "tag": "商业银行 · 培训演示",
+  "summary": "three.js 3D 货架，按岗位挑选九个智能体：脱敏（可上传文件、导出脱敏件）、制度问答、话术、纪要公文、授信辅助、财富配置、厅堂营销、消保审查（新产品、新协议、宣传素材上线前事前审查），以及兜底的提示词助手；企业知识库可上传文件或抓取网址，自动脱敏、自动打标签。接入 DeepSeek，全程只用虚构数据。",
+  "featured": true,
+  "links": [
+   {
+    "label": "演示",
+    "url": "https://aibank.app.tokenone.work/"
+   },
+   {
+    "label": "GitHub",
+    "url": "https://github.com/bjwlxyzhuzhu/aibank"
+   },
+   {
+    "label": "商业银行培训",
+    "url": "./bank/index.html"
+   }
+  ]
+ },
+ {
+  "title": "《人工智能概论》智能练考平台",
+  "subtitle": "VHS 书架 · 自测 / 组卷 / 模拟考 / 错题本",
+  "category": "新上线",
+  "tag": "智能练考 · 课程备考",
+  "summary": "面向期末备考的练考平台：599 道课后习题自动判分，标准卷 50 单选 + 10 填空 + 10 判断 + 3 综合分析（100 分），模拟考试模式与时长由学生自己设置，错题本自动收录；学生可自带 DeepSeek / 中转站 Key 启用 AI 批改与讲解；另有教师班级管理与知识库后台。",
+  "featured": true,
+  "links": [
+   {
+    "label": "演示",
+    "url": "https://aigailun.app.tokenone.work/"
+   },
+   {
+    "label": "GitHub",
+    "url": "https://github.com/bjwlxyzhuzhu/aigailun"
+   }
+  ]
+ },
+ {
+  "title": "爱宝保教智囊团",
+  "subtitle": "",
+  "category": "教育",
+  "tag": "独立开发",
+  "summary": "学前教育保教实践",
+  "featured": false,
+  "links": [
+   {
+    "label": "演示",
+    "url": "https://aibao.app.tokenone.work"
+   },
+   {
+    "label": "GitHub",
+    "url": "https://github.com/bjwlxyzhuzhu/aibao"
+   }
+  ]
+ },
+ {
+  "title": "双创星球",
+  "subtitle": "",
+  "category": "教育",
+  "tag": "独立开发",
+  "summary": "创新创业教育",
+  "featured": false,
+  "links": [
+   {
+    "label": "演示",
+    "url": "https://cxcy.tokenone.work"
+   },
+   {
+    "label": "GitHub",
+    "url": "https://github.com/bjwlxyzhuzhu/cxcy"
+   }
+  ]
+ },
+ {
+  "title": "镜里知微",
+  "subtitle": "",
+  "category": "文传",
+  "tag": "独立开发",
+  "summary": "教师智能体平台",
+  "featured": false,
+  "links": [
+   {
+    "label": "演示",
+    "url": "https://ysjs.app.tokenone.work"
+   },
+   {
+    "label": "GitHub",
+    "url": "https://github.com/bjwlxyzhuzhu/ysjs"
+   }
+  ]
+ },
+ {
+  "title": "宅兹周秦",
+  "subtitle": "",
+  "category": "文传",
+  "tag": "独立开发",
+  "summary": "周秦出土文献研究",
+  "featured": false,
+  "links": [
+   {
+    "label": "演示",
+    "url": "https://zhaizi.app.tokenone.work"
+   },
+   {
+    "label": "GitHub",
+    "url": "https://github.com/bjwlxyzhuzhu/zhaizi"
+   }
+  ]
+ },
+ {
+  "title": "琴韵智评",
+  "subtitle": "",
+  "category": "音乐",
+  "tag": "独立开发",
+  "summary": "钢琴练习与评价",
+  "featured": false,
+  "links": [
+   {
+    "label": "演示",
+    "url": "https://gangqin.app.tokenone.work"
+   },
+   {
+    "label": "GitHub",
+    "url": "https://github.com/bjwlxyzhuzhu/gangqin"
+   }
+  ]
+ },
+ {
+  "title": "舞镜智练",
+  "subtitle": "",
+  "category": "音乐",
+  "tag": "指导开发",
+  "summary": "舞蹈技能训练",
+  "featured": false,
+  "links": [
+   {
+    "label": "演示",
+    "url": "https://wudao.app.tokenone.work"
+   },
+   {
+    "label": "GitHub",
+    "url": "https://github.com/bjwlxyzhuzhu/wudao"
+   }
+  ]
+ },
+ {
+  "title": "山海问知",
+  "subtitle": "",
+  "category": "研究生",
+  "tag": "独立开发",
+  "summary": "学习支持",
+  "featured": false,
+  "links": [
+   {
+    "label": "演示",
+    "url": "https://kaoyandazi.app.tokenone.work"
+   },
+   {
+    "label": "GitHub",
+    "url": "https://github.com/bjwlxyzhuzhu/kaoyandazi"
+   }
+  ]
+ },
+ {
+  "title": "演知中文",
+  "subtitle": "",
+  "category": "国传",
+  "tag": "独立开发",
+  "summary": "国际中文研课与课堂预演",
+  "featured": false,
+  "links": [
+   {
+    "label": "演示",
+    "url": "https://yzzw.tokenone.work"
+   },
+   {
+    "label": "GitHub",
+    "url": "https://github.com/bjwlxyzhuzhu/yzzw"
+   }
+  ]
+ },
+ {
+  "title": "演知思政",
+  "subtitle": "",
+  "category": "计算机",
+  "tag": "独立开发",
+  "summary": "课程思政与虚拟教研",
+  "featured": false,
+  "links": [
+   {
+    "label": "演示",
+    "url": "https://kcsz.tokenone.work"
+   },
+   {
+    "label": "GitHub",
+    "url": "https://github.com/bjwlxyzhuzhu/kcsz"
+   }
+  ]
+ },
+ {
+  "title": "华文探究",
+  "subtitle": "",
+  "category": "国传",
+  "tag": "独立开发",
+  "summary": "多语言学习",
+  "featured": false,
+  "links": [
+   {
+    "label": "演示",
+    "url": "https://globaledu.tokenone.work"
+   },
+   {
+    "label": "GitHub",
+    "url": "https://github.com/bjwlxyzhuzhu/globaledu"
+   }
+  ]
+ }
+]
