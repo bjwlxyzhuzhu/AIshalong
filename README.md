@@ -51,6 +51,8 @@ docker run -d --name nexai-salon --restart unless-stopped -p 8080:80 -v /opt/sal
 首页右上角“Skill 商店”“智能体作品”的内容都在管理后台维护：
 - 后台“Skill 商店”：粘贴 SkillHub 技能页网址即可自动抓取名称、说明、版本、分类、图标、下载地址、安装提示词，并读取 Zip 内 SKILL.md 小标题作为主要功能；SkillHub 下载量每 6 小时自动刷新（也可在后台手动刷新），并显示在首页卡片上。服务器需能访问 skillhub.cn。不在 SkillHub 的 Skill 也可上传压缩包（zip / .skill，≤50MB），系统读取包内 SKILL.md 自动填写名称、说明和版本，并生成下载地址和安装提示词；也可以只填 SkillHub 等外部链接。
 - 后台“智能体作品”：上传、编辑、删除、排序作品，设置演示地址、GitHub 地址、其他链接，可上传攻略 PDF 等附件，勾选“置顶推荐”显示为大卡片。
+- 标签：Skill 与作品都可设置多个标签，首页弹窗顶部按标签筛选（显示每个标签的数量）；SkillHub 抓取时自动带入其子分类作为标签。
+- 详情卡片：首页点击任意 Skill 或作品卡片弹出详情。作品详情显示“作品说明”和“获奖证书”（后台上传证书图片或 PDF，点击看大图）；Skill 详情显示功能说明、主要功能、下载量和安装方法。
 - 数据保存在 `/data/catalog/`（skills.json、works.json、files/ 上传文件），升级镜像不丢失；首次启动时从 `dist/portal-assets/skills.json`、`works.json` 导入初始内容，之后以后台数据为准。条目删除后其上传文件会自动清理。
 
 ## 交互与适配

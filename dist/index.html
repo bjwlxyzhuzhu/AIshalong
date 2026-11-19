@@ -188,6 +188,26 @@
     }
     .skill-dl{display:inline-flex;align-items:center;gap:3px;font-weight:500;color:#2f7a52;background:#e6f4ec;border-radius:99px;padding:1px 8px;margin-right:6px}.skill-dl svg{width:12px;height:12px}
     .skill-h{display:flex;align-items:center;gap:10px}.skill-h img{width:30px;height:30px;border-radius:8px;object-fit:cover;flex:none}
+    .work-card.clickable{cursor:pointer;position:relative}.work-card.clickable:focus-visible{outline:2px solid #f26a32;outline-offset:2px}
+    .skill-filter button small{font-size:11px;opacity:.55;margin-left:2px}
+    .card-tags{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 8px}.card-tags span{font-size:11px;padding:1px 8px;border-radius:99px;background:#f3ede6;color:#6c5d50}
+    .card-more{font-size:12px;color:#a84016;margin-left:auto;align-self:center;white-space:nowrap}
+    .award-badge svg,.dt-meta svg{width:12px;height:12px;flex:none}.award-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:1px 9px;border-radius:99px;background:#fff1d6;color:#9a5b00;margin-left:6px;font-weight:500;vertical-align:middle}
+    .detail-dialog{width:min(860px,calc(100vw - 32px))}
+    .dt-hero{display:flex;gap:16px;align-items:flex-start}.dt-hero img{width:56px;height:56px;border-radius:14px;object-fit:cover;flex:none}
+    .dt-hero h3{font-size:24px;font-weight:500;margin:0;line-height:1.3}.dt-hero small{display:block;font-size:13px;color:#8a7a6d;margin-top:4px}
+    .dt-meta{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}.dt-meta span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:12px;padding:3px 10px;border-radius:99px;background:#f3ede6;color:#5a4a3d}.dt-meta .cat{background:#f26a32;color:#fff}.dt-meta .dl{background:#e6f4ec;color:#2f7a52}
+    .dt-sec{margin-top:22px}.dt-sec h4{font-size:14px;font-weight:600;color:#261c16;margin:0 0 10px;display:flex;align-items:center;gap:8px}.dt-sec h4::before{content:"";width:4px;height:14px;border-radius:2px;background:#f26a32}
+    .dt-text{font-size:14.5px;line-height:1.9;color:#43372e;white-space:pre-wrap}
+    .dt-feat{margin:0;padding-left:1.2em;font-size:14px;line-height:1.9;color:#43372e}
+    .dt-awards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+    .award{border:1px solid #efd9b8;border-radius:14px;overflow:hidden;background:#fffaf2;display:flex;flex-direction:column}
+    .award a.cert{display:block;aspect-ratio:4/3;background:#f6efe5;overflow:hidden}.award a.cert img{width:100%;height:100%;object-fit:contain;transition:transform .3s}.award a.cert:hover img{transform:scale(1.03)}
+    .award .pdf{display:grid;place-items:center;aspect-ratio:4/3;background:#f6efe5;color:#a84016;font-size:13px;text-decoration:none}
+    .award div{padding:10px 12px}.award b{display:block;font-size:14px;font-weight:600;color:#261c16;line-height:1.5}.award span{font-size:12px;color:#8a7a6d}
+    .dt-install{background:#261c16;color:#f3ebe1;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.7;word-break:break-all}
+    .dt-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;padding-top:18px;border-top:1px solid #eee4d9}
+    @media(max-width:720px){.dt-hero h3{font-size:20px}.dt-awards{grid-template-columns:1fr 1fr}}
   </style>
   <script type="importmap">{"imports":{"three":"./portal-assets/vendor/three.module.js","three/addons/":"./portal-assets/vendor/addons/"}}</script>
 </head>
@@ -248,10 +268,14 @@
       <div class="works-grid" id="skill-grid"><p class="software-note">正在加载…</p></div>
     </div>
   </dialog>
+    <dialog class="software-dialog detail-dialog" id="detail-dialog" aria-labelledby="detail-title">
+    <header class="software-head"><h2 id="detail-title">详情</h2><button class="software-close" type="button" aria-label="关闭详情 / Close">×</button></header>
+    <div class="software-body" id="detail-body"></div>
+  </dialog>
   <dialog class="software-dialog works-dialog" id="works-dialog" aria-labelledby="works-title">
     <header class="software-head"><h2 id="works-title">智能体作品<small lang="en">Agent showcase · demos &amp; source code</small></h2><button class="software-close" type="button" aria-label="关闭智能体作品 / Close">×</button></header>
     <div class="software-body"><p class="software-note">以下为教育系列作品墙中的智能体应用，可直接打开演示，或在 GitHub 查看源码。部分演示需要登录。</p>
-      <div class="works-grid" id="work-grid"><p class="software-note">正在加载…</p></div>
+      <div class="skill-filter" id="work-filter" role="group" aria-label="按标签筛选作品"></div><div class="works-grid" id="work-grid"><p class="software-note">正在加载…</p></div>
     </div>
   </dialog>
   <dialog class="software-dialog lecturer-dialog" id="lecturer-dialog" aria-labelledby="lecturer-title">
@@ -281,7 +305,7 @@
     </div>
   </dialog>
   <script>
-    [['#works-open','#works-dialog']].forEach(([b,q])=>{const d=document.querySelector(q);document.querySelector(b).addEventListener('click',()=>d.showModal());d.querySelector('.software-close').addEventListener('click',()=>d.close());d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}})});
+    
     (()=>{const d=document.querySelector('#lecturer-dialog');document.querySelector('#lecturer-open').addEventListener('click',()=>d.showModal());d.querySelector('.software-close').addEventListener('click',()=>d.close());d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}})})();
   </script>
   <script>
@@ -318,31 +342,68 @@
     })();
   </script>
   <script>
-    /* 智能体作品：后台维护，读取 /api/works，失败时读静态文件 */
-    (()=>{const d=document.querySelector('#works-dialog'),grid=d.querySelector('#work-grid');let loaded=false;
+    /* 智能体作品 & Skill 商店：后台维护，读取 /api/works、/api/skills（失败时读静态文件）；标签筛选 + 详情卡片 */
+    (()=>{
       const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
       const EXT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>',
         GH='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>',
-        DL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>';
-      const link=l=>{const u=String(l.url||'');if(l.download)return `<a class="work-dl" href="${esc(u)}" download="${esc(l.download)}">${DL}${esc(l.label)}</a>`;
-        const ext=/^https?:/i.test(u);const gh=/github\.com/i.test(u);
-        return `<a href="${esc(u)}"${ext?' target="_blank" rel="noopener noreferrer"':''}>${gh?GH:''}${esc(l.label)}${ext&&!gh?EXT:''}</a>`};
-      function render(list){grid.innerHTML=list.length?list.map(x=>`<article class="work-card${x.featured?' work-feature':''}"><div class="work-top"><span class="work-cat">${esc(x.category||'作品')}</span><span class="work-build">${esc(x.tag||'')}</span></div><h3>${esc(x.title)}${x.subtitle?`<small>${esc(x.subtitle)}</small>`:''}</h3><p>${esc(x.summary)}</p><div class="work-links">${(x.links||[]).map(link).join('')}</div></article>`).join(''):'<p class="software-note">暂无作品。</p>'}
-      async function load(){if(loaded)return;let list=[];try{const r=await fetch('/api/works',{cache:'no-cache'});if(!r.ok)throw 0;list=await r.json()}catch(e){try{list=await (await fetch('./portal-assets/works.json',{cache:'no-cache'})).json()}catch(e2){list=[]}}loaded=true;render(list)}
-      document.querySelector('#works-open').addEventListener('click',load);})();
-    /* Skill 商店 */
-    (()=>{const d=document.querySelector('#skills-dialog'),grid=d.querySelector('#skill-grid'),flt=d.querySelector('#skill-filter');let all=[],cat='全部',loaded=false;
-      const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-      const EXT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 17 17 7M9 7h8v8"/></svg>',DL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>',CP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>';
+        DL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>',
+        CP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>',
+        CUP='<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4ZM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/></svg>';
       const fmtN=n=>n>=10000?(n/10000).toFixed(1).replace(/\.0$/,'')+' 万':String(n);
-      function render(){const cats=['全部',...new Set(all.map(x=>x.category).filter(Boolean))];flt.innerHTML=cats.map(c=>`<button type="button" class="${c===cat?'on':''}">${esc(c)}</button>`).join('');
-        const list=all.filter(x=>cat==='全部'||x.category===cat);
-        grid.innerHTML=list.length?list.map((x,i)=>`<article class="work-card skill-card"><div class="work-top"><span class="work-cat">${esc(x.category||'技能')}</span><span class="work-build">${x.downloads!=null?`<b class="skill-dl" title="SkillHub 累计下载">${DL}${fmtN(x.downloads)} 次下载</b>`:''}${esc(x.version||'')}</span></div><h3 class="skill-h">${x.icon?`<img src="${esc(x.icon)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<span>${esc(x.name)}</span></h3><p>${esc(x.summary)}</p>${(x.features||[]).length?`<ul class="skill-feat">${x.features.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`:''}<div class="work-links">${x.download?`<a class="work-dl" href="${esc(x.download)}" ${x.download.startsWith('/files/')?'download':'target="_blank" rel="noopener noreferrer"'}>${DL}下载 Zip</a>`:''}${x.install?`<button type="button" data-copy="${esc(x.install)}">${CP}复制安装提示词</button>`:''}${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">详情${EXT}</a>`:''}</div></article>`).join(''):'<p class="software-note">暂无技能。</p>'}
-      async function load(){if(loaded)return;try{const r=await fetch('/api/skills',{cache:'no-cache'});if(!r.ok)throw 0;all=await r.json()}catch(e){try{all=await (await fetch('./portal-assets/skills.json',{cache:'no-cache'})).json()}catch(e2){all=[]}}loaded=true;render()}
-      flt.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.textContent;render()});
-      grid.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;const t=b.dataset.copy;try{await navigator.clipboard.writeText(t)}catch(_){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}const o=b.innerHTML;b.textContent='已复制，粘贴给你的 AI 助手 ✓';b.classList.add('done');setTimeout(()=>{b.innerHTML=o;b.classList.remove('done')},2200)});
-      document.querySelector('#skills-open').addEventListener('click',()=>{d.showModal();load()});d.querySelector('.software-close').addEventListener('click',()=>d.close());
-      d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}});})();
+      const tagsOf=x=>[...new Set([...(x.tags||[]),...(!(x.tags||[]).length&&x.category&&x.category!=='新上线'?[x.category]:[])])];
+      const link=l=>{const u=String(l.url||'');if(l.download)return `<a class="work-dl" href="${esc(u)}" download="${esc(l.download)}">${DL}${esc(l.label)}</a>`;
+        const ext=/^https?:/i.test(u),gh=/github\.com/i.test(u);return `<a href="${esc(u)}"${ext?' target="_blank" rel="noopener noreferrer"':''}>${gh?GH:''}${esc(l.label)}${ext&&!gh?EXT:''}</a>`};
+      const skillBtns=x=>`${x.download?`<a class="work-dl" href="${esc(x.download)}" ${x.download.startsWith('/files/')?'download':'target="_blank" rel="noopener noreferrer"'}>${DL}下载 Zip</a>`:''}${x.install?`<button type="button" data-copy="${esc(x.install)}">${CP}复制安装提示词</button>`:''}${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">SkillHub 详情${EXT}</a>`:''}`;
+      async function copy(b){const t=b.dataset.copy;try{await navigator.clipboard.writeText(t)}catch(_){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}const o=b.innerHTML;b.textContent='已复制，粘贴给你的 AI 助手 ✓';b.classList.add('done');setTimeout(()=>{b.innerHTML=o;b.classList.remove('done')},2200)}
+      const lightClose=d=>d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}});
+
+      /* 详情卡片 */
+      const dd=document.querySelector('#detail-dialog'),db=dd.querySelector('#detail-body'),dt=dd.querySelector('#detail-title');
+      dd.querySelector('.software-close').addEventListener('click',()=>dd.close());lightClose(dd);
+      db.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(b)copy(b)});
+      function openWork(x){dt.textContent='作品详情';
+        const aw=x.awards||[];
+        db.innerHTML=`<div class="dt-hero"><div><h3>${esc(x.title)}</h3>${x.subtitle?`<small>${esc(x.subtitle)}</small>`:''}</div></div>
+          <div class="dt-meta">${x.category?`<span class="cat">${esc(x.category)}</span>`:''}${tagsOf(x).map(t=>`<span>${esc(t)}</span>`).join('')}${x.tag&&!tagsOf(x).includes(x.tag)?`<span>${esc(x.tag)}</span>`:''}${aw.length?`<span class="dl">${CUP} 获奖 ${aw.length} 项</span>`:''}</div>
+          <div class="dt-sec"><h4>作品说明</h4><div class="dt-text">${esc(x.detail||x.summary||'暂无说明')}</div></div>
+          ${x.detail&&x.summary&&x.detail.indexOf(x.summary.slice(0,20))<0?`<div class="dt-sec"><h4>简介</h4><div class="dt-text">${esc(x.summary)}</div></div>`:''}
+          ${aw.length?`<div class="dt-sec"><h4>获奖证书</h4><div class="dt-awards">${aw.map(a=>{const img=a.image||'',pdf=/\.pdf($|\?)/i.test(img);
+            return `<figure class="award" style="margin:0">${img?(pdf?`<a class="pdf" href="${esc(img)}" target="_blank" rel="noopener">查看证书 PDF</a>`:`<a class="cert" href="${esc(img)}" target="_blank" rel="noopener" title="点击查看大图"><img src="${esc(img)}" alt="${esc(a.title)} 证书" loading="lazy"></a>`):''}<div><b>${esc(a.title||'获奖证书')}</b>${a.note?`<span>${esc(a.note)}</span>`:''}</div></figure>`}).join('')}</div></div>`:''}
+          ${(x.links||[]).length?`<div class="dt-links work-links">${x.links.map(link).join('')}</div>`:''}`;
+        dd.scrollTop=0;dd.showModal()}
+      function openSkill(x){dt.textContent='Skill 详情';
+        db.innerHTML=`<div class="dt-hero">${x.icon?`<img src="${esc(x.icon)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<div><h3>${esc(x.name)}</h3>${x.slug?`<small>@${esc(x.hub||x.slug)}</small>`:''}</div></div>
+          <div class="dt-meta">${x.category?`<span class="cat">${esc(x.category)}</span>`:''}${tagsOf(x).filter(t=>t!==x.category).map(t=>`<span>${esc(t)}</span>`).join('')}${x.version?`<span>${esc(x.version)}</span>`:''}${x.downloads!=null?`<span class="dl">${fmtN(x.downloads)} 次下载</span>`:''}</div>
+          <div class="dt-sec"><h4>功能说明</h4><div class="dt-text">${esc(x.summary||'暂无说明')}</div></div>
+          ${(x.features||[]).length?`<div class="dt-sec"><h4>主要功能</h4><ul class="dt-feat">${x.features.map(f=>`<li>${esc(f)}</li>`).join('')}</ul></div>`:''}
+          ${x.install?`<div class="dt-sec"><h4>安装方法</h4><div class="dt-install">${esc(x.install)}</div><p class="software-note" style="margin-top:8px">复制上面这句话，粘贴给 WorkBuddy、Claude、Codex 等 AI 助手，它会自动安装；也可以下载 Zip 后解压到 AI 助手的 skills 目录。</p></div>`:''}
+          <div class="dt-links work-links">${skillBtns(x)}</div>`;
+        dd.scrollTop=0;dd.showModal()}
+
+      /* 通用：标签筛选 + 卡片 */
+      function gallery({dialog,grid,filter,api,file,card,open,empty}){
+        let all=[],tag='全部',loaded=false;
+        function render(){const count={};all.forEach(x=>tagsOf(x).forEach(t=>count[t]=(count[t]||0)+1));
+          const tags=Object.keys(count).sort((a,b)=>count[b]-count[a]);
+          filter.innerHTML=tags.length>1?['全部',...tags].map(t=>`<button type="button" class="${t===tag?'on':''}" data-tag="${esc(t)}">${esc(t)}${t==='全部'?'':` <small>${count[t]}</small>`}</button>`).join(''):'';
+          const list=all.map((x,i)=>[x,i]).filter(([x])=>tag==='全部'||tagsOf(x).includes(tag));
+          grid.innerHTML=list.length?list.map(([x,i])=>card(x,i)).join(''):`<p class="software-note">${empty}</p>`}
+        async function load(){if(loaded)return;try{const r=await fetch(api,{cache:'no-cache'});if(!r.ok)throw 0;all=await r.json()}catch(e){try{all=await (await fetch(file,{cache:'no-cache'})).json()}catch(e2){all=[]}}loaded=true;render()}
+        filter.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tag=b.dataset.tag;render()});
+        grid.addEventListener('click',e=>{const c=e.target.closest('[data-copy]');if(c)return copy(c);if(e.target.closest('a,button'))return;const el=e.target.closest('[data-i]');if(el)open(all[+el.dataset.i])});
+        grid.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-i]')){e.preventDefault();open(all[+e.target.dataset.i])}});
+        dialog.querySelector('.software-close').addEventListener('click',()=>dialog.close());lightClose(dialog);
+        return load}
+      const wd=document.querySelector('#works-dialog');
+      const loadWorks=gallery({dialog:wd,grid:wd.querySelector('#work-grid'),filter:wd.querySelector('#work-filter'),api:'/api/works',file:'./portal-assets/works.json',empty:'这个标签下暂无作品。',open:openWork,
+        card:(x,i)=>`<article class="work-card clickable${x.featured?' work-feature':''}" data-i="${i}" tabindex="0" role="button" aria-label="查看 ${esc(x.title)} 详情"><div class="work-top"><span class="work-cat">${esc(x.category||'作品')}</span><span class="work-build">${esc(x.tag||'')}</span></div><h3>${esc(x.title)}${(x.awards||[]).length?`<span class="award-badge">${CUP}获奖 ${x.awards.length} 项</span>`:''}${x.subtitle?`<small>${esc(x.subtitle)}</small>`:''}</h3><div class="card-tags">${tagsOf(x).map(t=>`<span>${esc(t)}</span>`).join('')}</div><p>${esc(x.summary)}</p><div class="work-links">${(x.links||[]).map(link).join('')}<span class="card-more">详情 ›</span></div></article>`});
+      document.querySelector('#works-open').addEventListener('click',()=>{wd.showModal();loadWorks()});
+      const sd=document.querySelector('#skills-dialog');
+      const loadSkills=gallery({dialog:sd,grid:sd.querySelector('#skill-grid'),filter:sd.querySelector('#skill-filter'),api:'/api/skills',file:'./portal-assets/skills.json',empty:'这个标签下暂无技能。',open:openSkill,
+        card:(x,i)=>`<article class="work-card skill-card clickable" data-i="${i}" tabindex="0" role="button" aria-label="查看 ${esc(x.name)} 详情"><div class="work-top"><span class="work-cat">${esc(x.category||'技能')}</span><span class="work-build">${x.downloads!=null?`<b class="skill-dl" title="SkillHub 累计下载">${DL}${fmtN(x.downloads)} 次下载</b>`:''}${esc(x.version||'')}</span></div><h3 class="skill-h">${x.icon?`<img src="${esc(x.icon)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<span>${esc(x.name)}</span></h3><div class="card-tags">${tagsOf(x).filter(t=>t!==x.category).map(t=>`<span>${esc(t)}</span>`).join('')}</div><p>${esc(x.summary)}</p>${(x.features||[]).length?`<ul class="skill-feat">${x.features.slice(0,4).map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`:''}<div class="work-links">${skillBtns(x)}<span class="card-more">详情 ›</span></div></article>`});
+      document.querySelector('#skills-open').addEventListener('click',()=>{sd.showModal();loadSkills()});
+    })();
 
     /* 数字人 */
     (()=>{const $=s=>document.querySelector(s);const pick=Math.random()<.5?1:2;$('#dh-img').src=$('#dh-img2').src=`./portal-assets/avatar-${pick}.webp`;

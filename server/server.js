@@ -324,6 +324,7 @@ function cleanSkill(x) {
   return { id: str(x.id, 40) || uid(), name, slug: str(x.slug, 160), category: str(x.category, 30) || "技能", version: str(x.version, 30), summary: str(x.summary, 600),
     features: (Array.isArray(x.features) ? x.features : String(x.features || "").split("\n")).map(f => str(String(f), 120)).filter(Boolean).slice(0, 8),
     url: safeUrl(x.url), download: safeUrl(x.download), install: str(x.install, 600),
+    tags: cleanTags(x.tags),
     icon: /^https:\/\//i.test(str(x.icon, 500)) ? str(x.icon, 500) : "", hub: str(x.hub, 160),
     downloads: Number.isFinite(+x.downloads) && x.downloads !== "" && x.downloads != null ? Math.max(0, Math.floor(+x.downloads)) : null, syncedAt: str(x.syncedAt, 40) };
 }
@@ -331,14 +332,29 @@ function cleanWork(x) {
   const title = str(x.title, 120); if (!title) return null;
   const links = (Array.isArray(x.links) ? x.links : []).map(l => ({ label: str(l && l.label, 20), url: safeUrl(l && l.url), download: str(l && l.download, 120) }))
     .filter(l => l.label && l.url).map(l => (l.download ? l : { label: l.label, url: l.url })).slice(0, 6);
-  return { id: str(x.id, 40) || uid(), title, subtitle: str(x.subtitle, 120), category: str(x.category, 20), tag: str(x.tag, 40), summary: str(x.summary, 800), featured: !!x.featured, links };
+  const awards = (Array.isArray(x.awards) ? x.awards : []).map(a => ({ title: str(a && a.title, 80), note: str(a && a.note, 60), image: safeUrl(a && a.image) }))
+    .filter(a => a.title || a.image).slice(0, 20);
+  return { id: str(x.id, 40) || uid(), title, subtitle: str(x.subtitle, 120), category: str(x.category, 20), tag: str(x.tag, 40), summary: str(x.summary, 800), featured: !!x.featured,
+    tags: cleanTags(x.tags), detail: str(x.detail, 6000), awards, links };
 }
+const cleanTags = v => [...new Set((Array.isArray(v) ? v : String(v || "").split(/[,，、;；\s]+/)).map(t => str(String(t), 12)).filter(Boolean))].slice(0, 8);
 const CLEAN = { skills: cleanSkill, works: cleanWork };
+// 旧数据补标签：技能用分类；作品用分类（“新上线”不算）或右上角小字的第一段
+function migrateTags(k, x) {
+  if (Array.isArray(x.tags) && x.tags.length) return x;
+  if (k === "skills") x.tags = cleanTags([x.category]);
+  else { const c = x.category && x.category !== "新上线" ? x.category : String(x.tag || "").split(/[·・|/]/)[0].trim(); x.tags = cleanTags([c]); }
+  return x;
+}
 async function loadCatalog() {
   await fsp.mkdir(ASSET_DIR, { recursive: true });
   for (const k of Object.keys(CATALOG)) {
     let data = await readJSON(CATALOG[k].file, null);
-    if (!Array.isArray(data)) { data = await readJSON(CATALOG[k].seed, []); data = data.map(CLEAN[k]).filter(Boolean); await writeJSON(CATALOG[k].file, data); }
+    let dirty = false;
+    if (!Array.isArray(data)) { data = await readJSON(CATALOG[k].seed, []); dirty = true; }
+    if (data.some(x => !Array.isArray(x.tags) || !x.tags.length)) dirty = true;
+    data = data.map(x => migrateTags(k, x)).map(CLEAN[k]).filter(Boolean);
+    if (dirty) await writeJSON(CATALOG[k].file, data);
     catalog[k] = data;
   }
 }
@@ -415,7 +431,7 @@ async function fetchSkillHub(input, withFeatures = true) {
   const version = (det.latestVersion && det.latestVersion.version) || (sk.tags && sk.tags.latest) || "";
   const info = {
     name: sk.displayName || ref.slug, slug: ref.slug, hub: ref.ref,
-    category: HUB_CATS[sk.category] || subs[0] || "技能", tags: subs,
+    category: HUB_CATS[sk.category] || subs[0] || "技能", tags: cleanTags([HUB_CATS[sk.category] || "", ...subs]),
     version: version ? "v" + String(version).replace(/^v/i, "") : "",
     summary: sk.summary_zh || sk.summary || "", icon: /^https:\/\//.test(sk.iconUrl || "") ? sk.iconUrl : "",
     downloads: Number(st.downloads) || 0, installs: Number(st.installs) || 0, stars: Number(st.stars) || 0,
@@ -446,7 +462,7 @@ async function refreshHubStats() {
   let n = 0;
   for (const x of catalog.skills) {
     const ref = x.hub || (parseHubRef(x.url) || {}).ref; if (!ref) continue;
-    try { const info = await fetchSkillHub(ref, false); x.hub = info.hub; x.downloads = info.downloads; x.syncedAt = info.syncedAt; if (info.version) x.version = info.version; if (!x.icon && info.icon) x.icon = info.icon; n++; }
+    try { const info = await fetchSkillHub(ref, false); x.hub = info.hub; x.downloads = info.downloads; x.syncedAt = info.syncedAt; if (info.version) x.version = info.version; if (!x.icon && info.icon) x.icon = info.icon; if ((!x.tags || x.tags.length <= 1) && info.tags.length) x.tags = cleanTags([...(x.tags || []), ...info.tags]); n++; }
     catch (e) { console.warn("SkillHub 刷新失败", ref, e.message); }
     await new Promise(r => setTimeout(r, 800));
   }

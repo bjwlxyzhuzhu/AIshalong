@@ -20,7 +20,12 @@
     "url": "./portal-assets/zhian-guide.pdf",
     "download": "智安工坊通关攻略.pdf"
    }
-  ]
+  ],
+  "tags": [
+   "虚拟仿真实验"
+  ],
+  "detail": "",
+  "awards": []
  },
  {
   "title": "银行智能体超市",
@@ -42,7 +47,12 @@
     "label": "商业银行培训",
     "url": "./bank/index.html"
    }
-  ]
+  ],
+  "tags": [
+   "商业银行"
+  ],
+  "detail": "",
+  "awards": []
  },
  {
   "title": "《人工智能概论》智能练考平台",
@@ -60,7 +70,12 @@
     "label": "GitHub",
     "url": "https://github.com/bjwlxyzhuzhu/aigailun"
    }
-  ]
+  ],
+  "tags": [
+   "智能练考"
+  ],
+  "detail": "",
+  "awards": []
  },
  {
   "title": "爱宝保教智囊团",
@@ -78,7 +93,12 @@
     "label": "GitHub",
     "url": "https://github.com/bjwlxyzhuzhu/aibao"
    }
-  ]
+  ],
+  "tags": [
+   "教育"
+  ],
+  "detail": "",
+  "awards": []
  },
  {
   "title": "双创星球",
@@ -96,7 +116,12 @@
     "label": "GitHub",
     "url": "https://github.com/bjwlxyzhuzhu/cxcy"
    }
-  ]
+  ],
+  "tags": [
+   "教育"
+  ],
+  "detail": "",
+  "awards": []
  },
  {
   "title": "镜里知微",
@@ -114,7 +139,12 @@
     "label": "GitHub",
     "url": "https://github.com/bjwlxyzhuzhu/ysjs"
    }
-  ]
+  ],
+  "tags": [
+   "文传"
+  ],
+  "detail": "",
+  "awards": []
  },
  {
   "title": "宅兹周秦",
@@ -132,7 +162,12 @@
     "label": "GitHub",
     "url": "https://github.com/bjwlxyzhuzhu/zhaizi"
    }
-  ]
+  ],
+  "tags": [
+   "文传"
+  ],
+  "detail": "",
+  "awards": []
  },
  {
   "title": "琴韵智评",
@@ -150,7 +185,12 @@
     "label": "GitHub",
     "url": "https://github.com/bjwlxyzhuzhu/gangqin"
    }
-  ]
+  ],
+  "tags": [
+   "音乐"
+  ],
+  "detail": "",
+  "awards": []
  },
  {
   "title": "舞镜智练",
@@ -168,7 +208,12 @@
     "label": "GitHub",
     "url": "https://github.com/bjwlxyzhuzhu/wudao"
    }
-  ]
+  ],
+  "tags": [
+   "音乐"
+  ],
+  "detail": "",
+  "awards": []
  },
  {
   "title": "山海问知",
@@ -186,7 +231,12 @@
     "label": "GitHub",
     "url": "https://github.com/bjwlxyzhuzhu/kaoyandazi"
    }
-  ]
+  ],
+  "tags": [
+   "研究生"
+  ],
+  "detail": "",
+  "awards": []
  },
  {
   "title": "演知中文",
@@ -204,7 +254,12 @@
     "label": "GitHub",
     "url": "https://github.com/bjwlxyzhuzhu/yzzw"
    }
-  ]
+  ],
+  "tags": [
+   "国传"
+  ],
+  "detail": "",
+  "awards": []
  },
  {
   "title": "演知思政",
@@ -222,7 +277,12 @@
     "label": "GitHub",
     "url": "https://github.com/bjwlxyzhuzhu/kcsz"
    }
-  ]
+  ],
+  "tags": [
+   "计算机"
+  ],
+  "detail": "",
+  "awards": []
  },
  {
   "title": "华文探究",
@@ -240,6 +300,11 @@
     "label": "GitHub",
     "url": "https://github.com/bjwlxyzhuzhu/globaledu"
    }
-  ]
+  ],
+  "tags": [
+   "国传"
+  ],
+  "detail": "",
+  "awards": []
  }
 ]

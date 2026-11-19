@@ -74,6 +74,12 @@ details.manual{margin-top:10px}details.manual summary{cursor:pointer;font-size:1
 .ci .ic{width:34px;height:34px;border-radius:9px;object-fit:cover;background:#f2ece4;flex:none}
 .ci .ttl{display:flex;gap:10px;align-items:center;min-width:0}.ci .ttl>div{min-width:0}
 .dl{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:99px;background:#e3f4ea;color:var(--ok);margin-left:6px;font-weight:400}
+.tagpick{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.tagpick button{font-size:12px;padding:2px 10px;border-radius:99px;border:1px dashed #d8cabc;background:#fff;cursor:pointer;color:var(--muted)}.tagpick button:hover{border-color:var(--orange);color:var(--deep)}.tagpick button.on{border-style:solid;background:#fbefe6;color:var(--deep);border-color:#f2c9a8}
+.aw{display:grid;grid-template-columns:72px minmax(0,1fr) 160px auto;gap:8px;align-items:center;margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:12px;background:#fffdf9}
+.aw .th{width:72px;height:54px;border-radius:8px;background:#f6efe5 center/cover no-repeat;display:grid;place-items:center;font-size:11px;color:var(--muted);cursor:pointer;border:1px dashed #e0cbb8;text-align:center;line-height:1.3}
+.aw input{padding:8px 10px}
+@media(max-width:640px){.aw{grid-template-columns:72px minmax(0,1fr)}.aw input:nth-of-type(2),.aw .btn{grid-column:2}}
+.ci .tg{color:var(--deep)}
 </style>
 </head>
 <body>
@@ -183,7 +189,7 @@ details.manual{margin-top:10px}details.manual summary{cursor:pointer;font-size:1
   <!-- 智能体作品 -->
   <section class="panel" id="p-works">
     <h2>智能体作品</h2>
-    <p class="lead">这里的内容就是首页右上角“智能体作品”展示的作品墙。每个作品可以设置演示地址、GitHub 地址和其他链接，也可以上传攻略 PDF、说明文档等附件供访客下载。勾选“置顶推荐”的作品会以大卡片显示在最前面。</p>
+    <p class="lead">这里的内容就是首页右上角“智能体作品”展示的作品墙。每个作品可以设置标签（首页按标签筛选）、演示地址、GitHub 地址和其他链接；“作品说明”和“获奖证书”会显示在访客点开作品后的详情卡片里。也可以上传攻略 PDF 等附件供下载。勾选“置顶推荐”的作品会以大卡片显示在最前面。</p>
     <div class="row"><button class="btn sm" id="wkAdd">＋ 上传新作品</button><span class="stat" id="wkCount"></span></div>
     <div class="cat-list" id="wkList"></div>
     <div class="msg" id="wkMsg"></div>
@@ -224,6 +230,7 @@ details.manual{margin-top:10px}details.manual summary{cursor:pointer;font-size:1
       <div><label>下载量（来自 SkillHub，每 6 小时自动更新）</label><input type="text" id="skDls" readonly placeholder="抓取后显示" style="background:#f6f1ea"></div>
       <div><label>标识（slug，可不填）</label><input type="text" id="skSlug"></div>
     </div>
+    <label>标签（用逗号或空格分隔，最多 8 个，首页按标签筛选）</label><input type="text" id="skTags" placeholder="如：教育学习，竞赛申报，论文写作"><div class="tagpick" data-for="skTags" id="skTagPick"></div>
     <label>功能说明 *</label><textarea id="skSum" style="min-height:80px" placeholder="一两句话说明这个 Skill 能做什么"></textarea>
     <label>主要功能（每行一条，最多 8 条）</label><textarea id="skFeat" style="min-height:90px"></textarea>
     <label>下载地址（上传压缩包后自动填写，也可以填 SkillHub 下载链接）</label><input type="text" id="skDl">
@@ -241,7 +248,12 @@ details.manual{margin-top:10px}details.manual summary{cursor:pointer;font-size:1
       <div><label>分类标签</label><input type="text" id="wkCat" list="wkCats" placeholder="如：教育 / 文传 / 新上线"><datalist id="wkCats"></datalist></div>
       <div><label>右上角小字</label><input type="text" id="wkTag" placeholder="如：独立开发 / 虚拟仿真实验"></div>
     </div>
-    <label>作品简介 *</label><textarea id="wkSum" style="min-height:90px"></textarea>
+    <label>标签（用逗号或空格分隔，最多 8 个，首页按标签筛选）</label><input type="text" id="wkTags" placeholder="如：教育，虚拟仿真，获奖作品"><div class="tagpick" data-for="wkTags" id="wkTagPick"></div>
+    <label>作品简介 *（显示在卡片上，一两句话）</label><textarea id="wkSum" style="min-height:70px"></textarea>
+    <label>作品说明（点开卡片后在详情里显示，可写设计背景、功能亮点、应用效果等，可换行）</label><textarea id="wkDetail" style="min-height:140px"></textarea>
+    <label>获奖证书（奖项名称 · 等级/时间 · 证书图片或 PDF）</label>
+    <div id="wkAwards"></div>
+    <div class="row" style="margin-top:8px"><button class="btn ghost sm" type="button" id="wkAwardAdd">＋ 添加获奖证书</button><input type="file" id="wkAwardFile" hidden accept=".png,.jpg,.jpeg,.webp,.gif,.pdf"><span class="hint" id="wkAwardInfo" style="margin:0"></span></div>
     <div class="grid2" style="gap:12px">
       <div><label>演示地址</label><input type="text" id="wkDemo" placeholder="https://"></div>
       <div><label>GitHub 地址</label><input type="text" id="wkGh" placeholder="https://github.com/…"></div>
@@ -327,10 +339,10 @@ async function loadCat(k){try{CAT[k]=await api("/api/admin/catalog/"+k);(k==="sk
 async function saveCat(k,msgEl){await api("/api/admin/catalog/"+k,{method:"PUT",body:JSON.stringify(CAT[k])});(k==="skills"?renderSk:renderWk)();if(msgEl)say(msgEl,"已保存，首页已更新",true)}
 function mvBtns(i,n){return `<div class="mv"><button data-up="${i}" ${i?"":"disabled"} aria-label="上移">↑</button><button data-down="${i}" ${i<n-1?"":"disabled"} aria-label="下移">↓</button></div>`}
 function renderSk(){const L=CAT.skills;$("#skCount").innerHTML=`<b>${L.length}</b>个 Skill`;
-  $("#skList").innerHTML=L.length?L.map((x,i)=>`<div class="ci">${mvBtns(i,L.length)}<div class="ttl">${x.icon?`<img class="ic" src="${esc(x.icon)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:""}<div><b>${esc(x.name)}${x.downloads!=null?`<span class="dl">${x.downloads} 次下载</span>`:""}</b><div class="meta"><span class="tag">${esc(x.category||"技能")}</span>${x.version?esc(x.version)+" · ":""}${x.hub?"SkillHub":(x.download?(x.download.startsWith("/files/")?"本站压缩包":"外部下载"):"无下载")} · ${esc(x.summary)}</div></div></div><div class="ops"><button class="btn ghost sm" data-edit="${i}">编辑</button></div></div>`).join(""):'<p class="hint">还没有 Skill，点“上架新 Skill”添加。</p>';
+  $("#skList").innerHTML=L.length?L.map((x,i)=>`<div class="ci">${mvBtns(i,L.length)}<div class="ttl">${x.icon?`<img class="ic" src="${esc(x.icon)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:""}<div><b>${esc(x.name)}${x.downloads!=null?`<span class="dl">${x.downloads} 次下载</span>`:""}</b><div class="meta"><span class="tag">${esc(x.category||"技能")}</span>${(x.tags||[]).length?`<span class="tg">#${x.tags.map(esc).join(" #")}</span> · `:""}${x.version?esc(x.version)+" · ":""}${x.hub?"SkillHub":(x.download?(x.download.startsWith("/files/")?"本站压缩包":"外部下载"):"无下载")} · ${esc(x.summary)}</div></div></div><div class="ops"><button class="btn ghost sm" data-edit="${i}">编辑</button></div></div>`).join(""):'<p class="hint">还没有 Skill，点“上架新 Skill”添加。</p>';
   $("#skCats").innerHTML=[...new Set(L.map(x=>x.category).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join("")}
 function renderWk(){const L=CAT.works;$("#wkCount").innerHTML=`<b>${L.length}</b>个作品`;
-  $("#wkList").innerHTML=L.length?L.map((x,i)=>`<div class="ci${x.featured?" feat":""}">${mvBtns(i,L.length)}<div><b>${esc(x.title)}${x.featured?' <span class="tag st-ready">置顶</span>':""}</b><div class="meta"><span class="tag">${esc(x.category||"作品")}</span>${(x.links||[]).map(l=>esc(l.label)).join(" · ")||"无链接"} · ${esc(x.summary)}</div></div><div class="ops"><button class="btn ghost sm" data-edit="${i}">编辑</button></div></div>`).join(""):'<p class="hint">还没有作品，点“上传新作品”添加。</p>';
+  $("#wkList").innerHTML=L.length?L.map((x,i)=>`<div class="ci${x.featured?" feat":""}">${mvBtns(i,L.length)}<div><b>${esc(x.title)}${x.featured?' <span class="tag st-ready">置顶</span>':""}</b><div class="meta"><span class="tag">${esc(x.category||"作品")}</span>${(x.tags||[]).length?`<span class="tg">#${x.tags.map(esc).join(" #")}</span> · `:""}${(x.awards||[]).length?`🏆${x.awards.length} · `:""}${(x.links||[]).map(l=>esc(l.label)).join(" · ")||"无链接"} · ${esc(x.summary)}</div></div><div class="ops"><button class="btn ghost sm" data-edit="${i}">编辑</button></div></div>`).join(""):'<p class="hint">还没有作品，点“上传新作品”添加。</p>';
   $("#wkCats").innerHTML=[...new Set(L.map(x=>x.category).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join("")}
 function listClick(k,openFn){return async e=>{const b=e.target.closest("button");if(!b)return;const L=CAT[k];
   if(b.dataset.edit!=null)return openFn(+b.dataset.edit);
@@ -342,17 +354,40 @@ function uploadFile(file,info){return new Promise((ok,no)=>{const fd=new FormDat
   x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch{}x.status===200?ok(j):no(new Error(j.error||("上传失败（"+x.status+"）")))};x.onerror=()=>no(new Error("网络错误"));x.send(fd)})}
 const fmtSize=n=>n>1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/1024))+" KB";
 
+/* 标签输入 + 常用标签点选 */
+const splitTags=v=>[...new Set(String(v||"").split(/[,，、;；\s]+/).map(t=>t.trim()).filter(Boolean))].slice(0,8);
+function tagPick(k){const box=$(k==="skills"?"#skTagPick":"#wkTagPick"),inp=$(k==="skills"?"#skTags":"#wkTags");
+  const count={};CAT[k].forEach(x=>(x.tags||[]).forEach(t=>count[t]=(count[t]||0)+1));const cur=splitTags(inp.value);
+  const all=Object.keys(count).sort((a,b)=>count[b]-count[a]).slice(0,24);
+  box.innerHTML=all.length?'<span class="hint" style="margin:2px 4px 0 0">常用：</span>'+all.map(t=>`<button type="button" class="${cur.includes(t)?"on":""}" data-t="${esc(t)}">${esc(t)}</button>`).join(""):""}
+["skills","works"].forEach(k=>{const box=$(k==="skills"?"#skTagPick":"#wkTagPick"),inp=$(k==="skills"?"#skTags":"#wkTags");
+  box.onclick=e=>{const b=e.target.closest("button");if(!b)return;let t=splitTags(inp.value);const v=b.dataset.t;t=t.includes(v)?t.filter(x=>x!==v):[...t,v].slice(0,8);inp.value=t.join("，");tagPick(k)};
+  inp.addEventListener("input",()=>tagPick(k))});
+
+/* 获奖证书 */
+let awardTarget=null;
+function awardRow(a={}){const d=document.createElement("div");d.className="aw";d.dataset.image=a.image||"";
+  d.innerHTML=`<div class="th" title="点击上传证书图片或 PDF">${a.image?"":"上传<br>证书"}</div><input type="text" placeholder="奖项名称，如：2026 全国高校人工智能教育大会特等奖" value="${esc(a.title||"")}" data-f="title"><input type="text" placeholder="等级 / 时间" value="${esc(a.note||"")}" data-f="note"><button class="btn danger sm" type="button" data-rm>删除</button>`;
+  setThumb(d);$("#wkAwards").appendChild(d);return d}
+function setThumb(d){const th=d.querySelector(".th"),u=d.dataset.image;if(!u){th.style.backgroundImage="";th.innerHTML="上传<br>证书";return}
+  if(/\.pdf$/i.test(u)){th.style.backgroundImage="";th.textContent="PDF 证书"}else{th.style.backgroundImage=`url("${u.replace(/"/g,"%22")}")`;th.textContent=""}}
+$("#wkAwards").onclick=e=>{if(e.target.closest("[data-rm]")){e.target.closest(".aw").remove();return}const th=e.target.closest(".th");if(th){awardTarget=th.closest(".aw");$("#wkAwardFile").click()}};
+$("#wkAwardAdd").onclick=()=>{awardTarget=awardRow();$("#wkAwardFile").click()};
+$("#wkAwardFile").onchange=async()=>{const f=$("#wkAwardFile").files[0];$("#wkAwardFile").value="";if(!f||!awardTarget)return;const info=$("#wkAwardInfo");
+  try{const j=await uploadFile(f,info);awardTarget.dataset.image=j.url;setThumb(awardTarget);const t=awardTarget.querySelector('[data-f="title"]');if(!t.value)t.value=j.name.replace(/\.[^.]+$/,"");info.textContent=`已上传：${j.name}（${fmtSize(j.size)}），请填写奖项名称`;t.focus()}
+  catch(e){info.textContent="";say($("#wkEdMsg"),e.message)}};
+
 /* Skill 编辑 */
 function openSk(i){skCur=i;const x=i>=0?CAT.skills[i]:{};$("#skEditTitle").textContent=i>=0?"编辑 Skill":"上架新 Skill";$("#skDel").style.display=i>=0?"":"none";
   $("#skName").value=x.name||"";$("#skCat").value=x.category||"";$("#skVer").value=x.version||"";$("#skSlug").value=x.slug||"";$("#skSum").value=x.summary||"";
-  $("#skFeat").value=(x.features||[]).join("\n");$("#skDl").value=x.download||"";$("#skUrl").value=x.url||"";$("#skInst").value=x.install||"";
+  $("#skFeat").value=(x.features||[]).join("\n");$("#skTags").value=(x.tags||[]).join("，");tagPick("skills");$("#skDl").value=x.download||"";$("#skUrl").value=x.url||"";$("#skInst").value=x.install||"";
   skExtra={hub:x.hub||"",icon:x.icon||"",downloads:x.downloads??null,syncedAt:x.syncedAt||""};$("#skHub").value=x.hub?x.url||("https://skillhub.cn/skills/"+x.hub):(/skillhub\.cn\/skills\//.test(x.url||"")?x.url:"");
   $("#skDls").value=x.downloads!=null?x.downloads+" 次":"";$("#skHubInfo").textContent="也可以粘贴“@user_xxx/技能名”。抓取后下方信息会自动填好，可再手动修改。";
   $("#skFileInfo").textContent="上传后自动填写“下载地址”，并读取 SKILL.md 中的名称和说明";$("#skEdMsg").textContent="";$("#skEdit").showModal();if(i<0)setTimeout(()=>$("#skHub").focus(),50)}
 let skExtra={};
 async function hubFetch(){const u=$("#skHub").value.trim();if(!u)return say($("#skEdMsg"),"请先粘贴 SkillHub 网址");const info=$("#skHubInfo"),btn=$("#skHubGo");btn.disabled=true;info.textContent="正在从 SkillHub 抓取…";
   try{const j=await api("/api/admin/skillhub/fetch",{method:"POST",body:JSON.stringify({url:u})});
-    $("#skName").value=j.name;$("#skCat").value=j.category;$("#skVer").value=j.version;$("#skSlug").value=j.slug;$("#skSum").value=j.summary;$("#skFeat").value=(j.features||[]).join("\n");
+    $("#skName").value=j.name;$("#skCat").value=j.category;$("#skVer").value=j.version;$("#skSlug").value=j.slug;$("#skSum").value=j.summary;$("#skFeat").value=(j.features||[]).join("\n");$("#skTags").value=(j.tags||[]).join("，");tagPick("skills");
     $("#skDl").value=j.download;$("#skUrl").value=j.url;$("#skInst").value=j.install;$("#skHub").value=j.url;$("#skDls").value=j.downloads+" 次";
     skExtra={hub:j.hub,icon:j.icon,downloads:j.downloads,syncedAt:j.syncedAt};
     info.textContent=`已抓取：${j.name}（${j.version||"无版本号"}，${j.downloads} 次下载）。确认无误后点“保存”。`;const dup=CAT.skills.findIndex((s,k)=>k!==skCur&&(s.hub===j.hub||(s.url||"").endsWith("/"+j.hub)));if(dup>=0)say($("#skEdMsg"),`注意：列表里已有这个技能（第 ${dup+1} 条“${CAT.skills[dup].name}”），保存会再新增一条。如只想更新，请关闭后编辑原条目。`);$("#skEdMsg").textContent=""}
@@ -371,7 +406,7 @@ $("#skFile").onchange=async()=>{const f=$("#skFile").files[0];$("#skFile").value
     else info.textContent+="（未找到 SKILL.md，请手动填写说明）";
     if(!$("#skInst").value||/^请从 /.test($("#skInst").value))$("#skInst").value=genInstall()}catch(e){info.textContent="";say($("#skEdMsg"),e.message)}};
 $("#skSave").onclick=async()=>{const x={id:skCur>=0?CAT.skills[skCur].id:undefined,name:$("#skName").value.trim(),category:$("#skCat").value.trim(),version:$("#skVer").value.trim(),slug:$("#skSlug").value.trim(),
-    summary:$("#skSum").value.trim(),features:$("#skFeat").value.split("\n").map(s=>s.trim()).filter(Boolean),download:$("#skDl").value.trim(),url:$("#skUrl").value.trim(),install:$("#skInst").value.trim(),...skExtra};
+    summary:$("#skSum").value.trim(),features:$("#skFeat").value.split("\n").map(s=>s.trim()).filter(Boolean),download:$("#skDl").value.trim(),url:$("#skUrl").value.trim(),install:$("#skInst").value.trim(),tags:splitTags($("#skTags").value),...skExtra};
   if(x.hub&&!/skillhub\.cn/.test(x.url+x.download)){x.hub="";x.downloads=null;x.icon=""}
   if(!x.name||!x.summary)return say($("#skEdMsg"),"请填写名称和功能说明");if(!isUrl(x.download)||!isUrl(x.url))return say($("#skEdMsg"),"地址需以 http:// 或 https:// 开头");
   const bak=CAT.skills.slice();if(skCur>=0)CAT.skills[skCur]=x;else CAT.skills.unshift(x);
@@ -383,7 +418,7 @@ $("#skDel").onclick=async()=>{if(skCur<0||!confirm("确定下架这个 Skill？�
 function linkRow(l={}){const d=document.createElement("div");d.className="lk";d.innerHTML=`<input type="text" placeholder="按钮文字" value="${esc(l.label||"")}" data-f="label"><input type="text" placeholder="地址" value="${esc(l.url||"")}" data-f="url"><input type="text" placeholder="下载文件名（可选）" value="${esc(l.download||"")}" data-f="download"><button class="btn danger sm" type="button" data-rm>删除</button>`;$("#wkLinks").appendChild(d);return d}
 $("#wkLinks").onclick=e=>{const b=e.target.closest("[data-rm]");if(b)b.closest(".lk").remove()};
 function openWk(i){wkCur=i;const x=i>=0?CAT.works[i]:{links:[]};$("#wkEditTitle").textContent=i>=0?"编辑作品":"上传新作品";$("#wkDel").style.display=i>=0?"":"none";
-  $("#wkTitle").value=x.title||"";$("#wkSub").value=x.subtitle||"";$("#wkCat").value=x.category||"";$("#wkTag").value=x.tag||"";$("#wkSum").value=x.summary||"";$("#wkFeat").checked=!!x.featured;
+  $("#wkTitle").value=x.title||"";$("#wkSub").value=x.subtitle||"";$("#wkCat").value=x.category||"";$("#wkTag").value=x.tag||"";$("#wkSum").value=x.summary||"";$("#wkFeat").checked=!!x.featured;$("#wkTags").value=(x.tags||[]).join("，");tagPick("works");$("#wkDetail").value=x.detail||"";$("#wkAwards").innerHTML="";(x.awards||[]).forEach(awardRow);$("#wkAwardInfo").textContent="";
   const L=(x.links||[]).slice();const pick=re=>{const k=L.findIndex(l=>!l.download&&re.test(l.label));return k<0?"":L.splice(k,1)[0].url};
   $("#wkDemo").value=pick(/^演示$/);$("#wkGh").value=pick(/^github$/i);$("#wkLinks").innerHTML="";L.forEach(linkRow);
   $("#wkFileInfo").textContent="";$("#wkEdMsg").textContent="";$("#wkEdit").showModal()}
@@ -394,7 +429,8 @@ $("#wkFile").onchange=async()=>{const f=$("#wkFile").files[0];$("#wkFile").value
   try{const j=await uploadFile(f,info);const isPdf=/\.pdf$/i.test(j.name);linkRow({label:isPdf?"下载攻略":"下载附件",url:j.url,download:j.name});info.textContent=`已上传：${j.name}（${fmtSize(j.size)}），可修改按钮文字`}catch(e){info.textContent="";say($("#wkEdMsg"),e.message)}};
 $("#wkSave").onclick=async()=>{const links=[];const demo=$("#wkDemo").value.trim(),gh=$("#wkGh").value.trim();if(demo)links.push({label:"演示",url:demo});if(gh)links.push({label:"GitHub",url:gh});
   $$("#wkLinks .lk").forEach(r=>{const g=f=>r.querySelector(`[data-f="${f}"]`).value.trim();if(g("label")&&g("url"))links.push(Object.assign({label:g("label"),url:g("url")},g("download")?{download:g("download")}:{}))});
-  const x={id:wkCur>=0?CAT.works[wkCur].id:undefined,title:$("#wkTitle").value.trim(),subtitle:$("#wkSub").value.trim(),category:$("#wkCat").value.trim(),tag:$("#wkTag").value.trim(),summary:$("#wkSum").value.trim(),featured:$("#wkFeat").checked,links};
+  const x={id:wkCur>=0?CAT.works[wkCur].id:undefined,title:$("#wkTitle").value.trim(),subtitle:$("#wkSub").value.trim(),category:$("#wkCat").value.trim(),tag:$("#wkTag").value.trim(),summary:$("#wkSum").value.trim(),featured:$("#wkFeat").checked,links,tags:splitTags($("#wkTags").value),detail:$("#wkDetail").value.trim(),
+    awards:$$("#wkAwards .aw").map(r=>({title:r.querySelector('[data-f="title"]').value.trim(),note:r.querySelector('[data-f="note"]').value.trim(),image:r.dataset.image||""})).filter(a=>a.title||a.image)};
   if(!x.title||!x.summary)return say($("#wkEdMsg"),"请填写作品名称和简介");if(links.some(l=>!isUrl(l.url)))return say($("#wkEdMsg"),"链接地址需以 http:// 或 https:// 开头");
   const bak=CAT.works.slice();if(wkCur>=0)CAT.works[wkCur]=x;else{const k=x.featured?0:CAT.works.filter(w=>w.featured).length;CAT.works.splice(k,0,x)}
   try{await saveCat("works",$("#wkMsg"));$("#wkEdit").close()}catch(e){CAT.works=bak;say($("#wkEdMsg"),e.message)}};
