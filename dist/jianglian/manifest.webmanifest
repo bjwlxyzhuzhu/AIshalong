@@ -1,0 +1,14 @@
+{
+  "name": "匠链 · 智能体货架",
+  "short_name": "匠链",
+  "description": "说一句话就能安全地问工匠智能体",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F3F5F8",
+  "theme_color": "#3A5A78",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

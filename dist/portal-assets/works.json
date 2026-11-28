@@ -1,5 +1,30 @@
 [
  {
+  "id": "jianglian",
+  "title": "匠链·智能体货架平台",
+  "subtitle": "宝鸡装备制造 · 移动端 MVP",
+  "category": "新上线",
+  "tag": "装备制造 · 工匠智能体",
+  "summary": "一线工人在手机上说一句话就能安全地问工匠智能体：每次提问先过“三步守门”——合规四档判定（涉密直接在本机拦截）、本机脱敏（对照表只存手机、答案回来在本机还原）、问法优化，再由带工匠署名的智能体作答；服务端用合规票据强制守门。另有智能体货架、师徒情境练习与师傅点评、工单/报告审批、工匠工作台。演示数据均为虚构。",
+  "featured": true,
+  "links": [
+   {
+    "label": "演示",
+    "url": "./jianglian/"
+   },
+   {
+    "label": "GitHub",
+    "url": "https://github.com/bjwlxyzhuzhu/AIshalong/tree/main/dist/jianglian"
+   }
+  ],
+  "tags": [
+   "装备制造",
+   "智能体货架"
+  ],
+  "detail": "",
+  "awards": []
+ },
+ {
   "title": "AI实验室安全仿真演练",
   "subtitle": "智安工坊 · 学生版",
   "category": "新上线",

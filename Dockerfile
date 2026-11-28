@@ -3,7 +3,7 @@ WORKDIR /app
 ENV NODE_ENV=production
 COPY server/package.json server/package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
-COPY server/server.js ./
+COPY server/server.js server/jianglian.js ./
 COPY dist/ ./public/
 RUN mkdir -p /data \
  && test -s public/index.html && test -s public/education/index.html && test -s public/enterprise/index.html \
@@ -11,7 +11,9 @@ RUN mkdir -p /data \
  && test -s public/justice/vendor/three.min.js && test -s public/admin/index.html \
  && test -s public/portal-assets/salon-qr.png && test -s public/portal-assets/skills.json && test -s public/portal-assets/works.json \
  && test -s public/portal-assets/avatar-1.webp && test -s public/portal-assets/avatar-2.webp \
- && node --check server.js
+ && test -s public/jianglian/index.html && test -s public/jianglian/app.js && test -s public/jianglian/rules.js && test -s public/jianglian/data.js \
+ && node --check server.js && node --check jianglian.js \
+ && PUBLIC_DIR=/app/public node -e "const R=require('/app/public/jianglian/rules.js');if(R.classify('军品图号JP-0712').level!=='secret')process.exit(1)"
 ENV PORT=80 DATA_DIR=/data PUBLIC_DIR=/app/public
 VOLUME ["/data"]
 EXPOSE 80

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3A5A78">
+<meta name="description" content="匠链·宝鸡装备制造业智能体货架平台：说一句话就能安全地问工匠智能体。">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="匠链">
+<title>匠链 · 智能体货架</title>
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="./app.css">
+<script>
+  // 先套用字号与深色模式，避免闪烁
+  try { var s = JSON.parse(localStorage.getItem("jl.settings") || "{}"); document.documentElement.dataset.font = s.font || "m"; document.documentElement.dataset.theme = s.dark ? "dark" : "light"; } catch (e) {}
+</script>
+</head>
+<body>
+<div id="app" aria-live="polite"></div>
+<noscript><p style="padding:24px">匠链需要开启 JavaScript 才能使用。</p></noscript>
+<script src="./rules.js"></script>
+<script src="./data.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

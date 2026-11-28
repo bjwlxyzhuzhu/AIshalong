@@ -346,17 +346,30 @@ function migrateTags(k, x) {
   else { const c = x.category && x.category !== "新上线" ? x.category : String(x.tag || "").split(/[·・|/]/)[0].trim(); x.tags = cleanTags([c]); }
   return x;
 }
+// 新版本镜像带来的新条目：种子里带固定 id 的条目只补发一次；后台删除后记在 seen 里，不会再出现
+const SEEN_FILE = path.join(CAT_DIR, "seed-seen.json");
 async function loadCatalog() {
   await fsp.mkdir(ASSET_DIR, { recursive: true });
+  const seen = await readJSON(SEEN_FILE, {});
+  let seenDirty = false;
   for (const k of Object.keys(CATALOG)) {
     let data = await readJSON(CATALOG[k].file, null);
     let dirty = false;
-    if (!Array.isArray(data)) { data = await readJSON(CATALOG[k].seed, []); dirty = true; }
+    const seed = await readJSON(CATALOG[k].seed, []);
+    if (!Array.isArray(data)) { data = seed; dirty = true; }
+    const s = new Set(seen[k] || []);
+    for (const [i, x] of seed.entries()) {
+      if (!x.id || s.has(x.id)) continue;
+      s.add(x.id); seenDirty = true;
+      if (!data.some(y => y.id === x.id || y.title === x.title || y.name === x.name)) { data.splice(Math.min(i, data.length), 0, x); dirty = true; }
+    }
+    seen[k] = [...s];
     if (data.some(x => !Array.isArray(x.tags) || !x.tags.length)) dirty = true;
     data = data.map(x => migrateTags(k, x)).map(CLEAN[k]).filter(Boolean);
     if (dirty) await writeJSON(CATALOG[k].file, data);
     catalog[k] = data;
   }
+  if (seenDirty) await writeJSON(SEEN_FILE, seen);
 }
 // 清理已不被任何条目引用的上传文件
 async function pruneAssets() {
@@ -471,6 +484,21 @@ async function refreshHubStats() {
 }
 app.post("/api/admin/skillhub/refresh", requireAdmin, async (req, res) => { const n = await refreshHubStats(); res.json({ ok: true, updated: n, skills: catalog.skills }); });
 app.use("/files", express.static(ASSET_DIR, { fallthrough: false, setHeaders(res, file) { res.setHeader("Cache-Control", "public, max-age=86400"); if (/\.(zip|skill|docx?|pptx?|md)$/i.test(file)) res.setHeader("Content-Disposition", "attachment"); } }));
+
+/* ---------------- 匠链 · 智能体货架平台（/jianglian/，接口 /api/jl） ---------------- */
+async function chatJSON(messages, { maxTokens = 600, timeout = 15000 } = {}) {
+  const r = await fetch(chatURL(), {
+    method: "POST", signal: AbortSignal.timeout(timeout),
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + llm().apiKey },
+    body: JSON.stringify({ model: llm().model || "deepseek-chat", temperature: 0.2, max_tokens: maxTokens, messages })
+  });
+  if (!r.ok) throw new Error("模型服务返回 " + r.status);
+  const j = await r.json();
+  const t = String((j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || "");
+  const m = t.replace(/```(?:json)?/gi, "").match(/\{[\s\S]*\}/);
+  return m ? JSON.parse(m[0]) : null;
+}
+require("./jianglian")(app, { express, chatJSON, hasLLM: () => !!llm().apiKey, modelName: () => llm().model || "deepseek-chat", limited, clientIp, DATA_DIR, PUBLIC_DIR });
 
 app.use("/api", (req, res) => res.status(404).json({ error: "接口不存在" }));
 app.use((err, req, res, next) => { const st = err.code === "LIMIT_FILE_SIZE" ? 413 : (err.status || err.statusCode || 500); if (st >= 500) console.error(err); if (st === 404) return res.status(404).json({ error: "文件不存在" }); res.status(st).json({ error: err.code === "LIMIT_FILE_SIZE" ? (req.path.includes("/catalog/") ? "文件过大（单个文件不超过 50MB）" : "文件过大（单个文件不超过 20MB）") : "服务器错误" }); });
