@@ -235,13 +235,13 @@
     const approvals = can("leader", "admin") ? pendingApprovals() : -1;
     return {
       html: `
-      <div class="hello"><div class="grow"><p class="eb">${new Date().toLocaleDateString("zh-CN",{month:"long",day:"numeric",weekday:"long"})} · 匠链</p><h1>${esc(S.user.surname)}师傅，${greet()}</h1></div><button class="icon-btn" id="bell" aria-label="消息">${ic("bell", 26)}${notifyCount() ? '<span class="dot"></span>' : ""}</button></div>
+      <div class="hello"><h1>${esc(S.user.surname)}师傅，${greet()}</h1><button class="icon-btn" id="bell" aria-label="消息">${ic("bell", 26)}${notifyCount() ? '<span class="dot"></span>' : ""}</button></div>
       ${!navigator.onLine ? `<div class="offline">${ic("wifiOff", 18)}网络已断开：完成合规与脱敏的问题会排队，联网后自动发送</div>` : ""}
       <section class="input-card" aria-label="提问">
         <button class="side-btn" id="photo">${'<span class="c">' + ic("camera", 28) + "</span>"}拍照</button>
         <button class="mic" id="mic" aria-label="按住说话，松开发送，上滑取消">${ic("mic", 40)}<span>按住说话</span></button>
         <button class="side-btn" id="type">${'<span class="c">' + ic("keyboard", 28) + "</span>"}打字</button>
-        <p class="cap">${ic("shieldCheck", 16)}先查保密、再脱敏，原文只留在这台手机里</p>
+        <p class="cap"><span class="seq"><b>查保密</b><b>脱敏</b><b>工匠作答</b></span><span class="keep">${ic("lock", 14)}原文不出手机</span></p>
       </section>
       <input type="file" id="file" accept="image/*" hidden>
       <div class="sec-h"><h2>智能助手推荐</h2><a href="#/pick">更多${ic("right", 18)}</a></div>
