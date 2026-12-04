@@ -35,7 +35,7 @@
   "links": [
    {
     "label": "在线体验",
-    "url": "https://jianglian.app.tokenone.work/"
+    "url": "https://aimart.app.tokenone.work/jianglian/"
    },
    {
     "label": "移动端演示",
@@ -52,7 +52,7 @@
   ],
   "detail": "",
   "awards": [],
-  "rev": 4
+  "rev": 5
  },
  {
   "title": "AI实验室安全仿真演练",
@@ -114,7 +114,7 @@
  },
  {
   "id": "huxi",
-  "rev": 2,
+  "rev": 3,
   "title": "呼吸科智能体超市",
   "subtitle": "先脱敏 · 再问AI · 医护核对",
   "category": "新上线",
@@ -124,7 +124,7 @@
   "links": [
    {
     "label": "在线体验",
-    "url": "https://huxi.app.tokenone.work/"
+    "url": "https://aimart.app.tokenone.work/huxi/"
    },
    {
     "label": "GitHub",
@@ -140,7 +140,7 @@
  },
  {
   "id": "haiguan",
-  "rev": 2,
+  "rev": 3,
   "title": "关员智能体超市",
   "subtitle": "守住保密红线 · 只用公开材料",
   "category": "新上线",
@@ -150,7 +150,7 @@
   "links": [
    {
     "label": "在线体验",
-    "url": "https://haiguan.app.tokenone.work/"
+    "url": "https://aimart.app.tokenone.work/haiguan/"
    },
    {
     "label": "GitHub",
