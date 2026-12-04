@@ -362,8 +362,8 @@ async function loadCatalog() {
     const revs = seen[k + ":rev"] || {};
     for (const x of seed) {
       if (!x.id || !x.rev || (revs[x.id] || 0) >= x.rev) continue;
-      const y = data.find(d => d.id === x.id);
-      if (y && Array.isArray(x.links)) { y.links = x.links; if (x.subtitle) y.subtitle = x.subtitle; dirty = true; }
+      const y = data.find(d => d.id === x.id) || (x.was && data.find(d => d.title === x.was || d.title === x.title)); // was：条目改名时用旧标题找到线上那条
+      if (y && Array.isArray(x.links)) { y.links = x.links; if (x.subtitle) y.subtitle = x.subtitle; if (x.was) { y.title = x.title; if (x.summary) y.summary = x.summary; } dirty = true; }
       revs[x.id] = x.rev; seenDirty = true;
     }
     seen[k + ":rev"] = revs;

@@ -43,7 +43,7 @@
    },
    {
     "label": "GitHub",
-    "url": "https://github.com/bjwlxyzhuzhu/aibank/tree/main/jianglian"
+    "url": "https://github.com/bjwlxyzhuzhu/aimart/tree/main/jianglian"
    }
   ],
   "tags": [
@@ -52,7 +52,7 @@
   ],
   "detail": "",
   "awards": [],
-  "rev": 3
+  "rev": 4
  },
  {
   "title": "AI实验室安全仿真演练",
@@ -83,20 +83,23 @@
   "awards": []
  },
  {
-  "title": "银行智能体超市",
-  "subtitle": "银行员工减负 · 培训演示版",
+  "id": "aimart",
+  "rev": 1,
+  "was": "银行智能体超市",
+  "title": "行业智能体超市",
+  "subtitle": "四个行业一个入口 · 3D 塔楼首页",
   "category": "新上线",
-  "tag": "商业银行 · 培训演示",
-  "summary": "three.js 3D 货架，按岗位挑选九个智能体：脱敏（可上传文件、导出脱敏件）、制度问答、话术、纪要公文、授信辅助、财富配置、厅堂营销、消保审查（新产品、新协议、宣传素材上线前事前审查），以及兜底的提示词助手；企业知识库可上传文件或抓取网址，自动脱敏、自动打标签。接入 DeepSeek，全程只用虚构数据。",
+  "tag": "四个行业 · 总入口",
+  "summary": "首页是一座 3D 塔楼，金融、医疗（呼吸科）、海关、工匠四块面板绕塔转动，点哪块就飞进哪个行业的完整平台；银行智能体超市在 /app，九个银行智能体与企业知识库都在这里。各行业敏感信息先在本机脱敏或拦截，全程只用虚构数据。",
   "featured": true,
   "links": [
    {
-    "label": "演示",
-    "url": "https://aibank.app.tokenone.work/"
+    "label": "在线体验",
+    "url": "https://aimart.app.tokenone.work/"
    },
    {
     "label": "GitHub",
-    "url": "https://github.com/bjwlxyzhuzhu/aibank"
+    "url": "https://github.com/bjwlxyzhuzhu/aimart"
    },
    {
     "label": "商业银行培训",
@@ -111,7 +114,7 @@
  },
  {
   "id": "huxi",
-  "rev": 1,
+  "rev": 2,
   "title": "呼吸科智能体超市",
   "subtitle": "先脱敏 · 再问AI · 医护核对",
   "category": "新上线",
@@ -125,7 +128,7 @@
    },
    {
     "label": "GitHub",
-    "url": "https://github.com/bjwlxyzhuzhu/aibank/tree/main/huxi"
+    "url": "https://github.com/bjwlxyzhuzhu/aimart/tree/main/huxi"
    }
   ],
   "tags": [
@@ -137,7 +140,7 @@
  },
  {
   "id": "haiguan",
-  "rev": 1,
+  "rev": 2,
   "title": "关员智能体超市",
   "subtitle": "守住保密红线 · 只用公开材料",
   "category": "新上线",
@@ -151,7 +154,7 @@
    },
    {
     "label": "GitHub",
-    "url": "https://github.com/bjwlxyzhuzhu/aibank/tree/main/haiguan"
+    "url": "https://github.com/bjwlxyzhuzhu/aimart/tree/main/haiguan"
    }
   ],
   "tags": [
