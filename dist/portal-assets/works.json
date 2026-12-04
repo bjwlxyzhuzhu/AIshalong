@@ -43,7 +43,7 @@
    },
    {
     "label": "GitHub",
-    "url": "https://github.com/bjwlxyzhuzhu/jianglian"
+    "url": "https://github.com/bjwlxyzhuzhu/aibank/tree/main/jianglian"
    }
   ],
   "tags": [
@@ -52,7 +52,7 @@
   ],
   "detail": "",
   "awards": [],
-  "rev": 2
+  "rev": 3
  },
  {
   "title": "AI实验室安全仿真演练",
@@ -111,6 +111,7 @@
  },
  {
   "id": "huxi",
+  "rev": 1,
   "title": "呼吸科智能体超市",
   "subtitle": "先脱敏 · 再问AI · 医护核对",
   "category": "新上线",
@@ -124,7 +125,7 @@
    },
    {
     "label": "GitHub",
-    "url": "https://github.com/bjwlxyzhuzhu/huxi"
+    "url": "https://github.com/bjwlxyzhuzhu/aibank/tree/main/huxi"
    }
   ],
   "tags": [
@@ -136,6 +137,7 @@
  },
  {
   "id": "haiguan",
+  "rev": 1,
   "title": "关员智能体超市",
   "subtitle": "守住保密红线 · 只用公开材料",
   "category": "新上线",
@@ -149,7 +151,7 @@
    },
    {
     "label": "GitHub",
-    "url": "https://github.com/bjwlxyzhuzhu/haiguan"
+    "url": "https://github.com/bjwlxyzhuzhu/aibank/tree/main/haiguan"
    }
   ],
   "tags": [
