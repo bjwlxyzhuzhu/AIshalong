@@ -16,6 +16,8 @@
 
 `dist/customs/`：智慧海关版《用—好AI与用好—AI，不止于WorkBuddy——守住保密红线的智慧海关智能体协同》（宝鸡海关培训配套，含本地运行的拦截型合规网关演示、关员合规工具箱），首页“03·4 智慧海关”入口与展开菜单均已接通。
 
+`dist/imagegen/`：AI 批量生图工具（智能体作品）。上传提示词 Markdown → 先生成第一张 → 批量生成其余，3D 画廊展示、失败刷新重试、打包下载。接口固定转发到 TokenOne 中转站（`server/imagegen.js`，`/api/imagegen/*`），API Key 由使用者自填、服务器不保存。
+
 ## 部署
 
 将 **dist 内全部内容** 上传到网站根目录，保留 `education`、`enterprise`、`portal-assets` 的相对目录结构。无需 Node.js 构建、无需数据库、无需填写 API 密钥。也适合部署在 GitHub Pages 的仓库子路径下。

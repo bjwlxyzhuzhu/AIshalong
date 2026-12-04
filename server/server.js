@@ -500,6 +500,9 @@ async function chatJSON(messages, { maxTokens = 600, timeout = 15000 } = {}) {
 }
 require("./jianglian")(app, { express, chatJSON, hasLLM: () => !!llm().apiKey, modelName: () => llm().model || "deepseek-chat", limited, clientIp, DATA_DIR, PUBLIC_DIR });
 
+/* ---------------- AI 批量生图工具（/imagegen/，接口 /api/imagegen，固定转发到 TokenOne） ---------------- */
+require("./imagegen")(app, { express, limited, clientIp });
+
 app.use("/api", (req, res) => res.status(404).json({ error: "接口不存在" }));
 app.use((err, req, res, next) => { const st = err.code === "LIMIT_FILE_SIZE" ? 413 : (err.status || err.statusCode || 500); if (st >= 500) console.error(err); if (st === 404) return res.status(404).json({ error: "文件不存在" }); res.status(st).json({ error: err.code === "LIMIT_FILE_SIZE" ? (req.path.includes("/catalog/") ? "文件过大（单个文件不超过 50MB）" : "文件过大（单个文件不超过 20MB）") : "服务器错误" }); });
 

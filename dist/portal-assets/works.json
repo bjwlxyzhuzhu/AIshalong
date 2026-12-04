@@ -1,5 +1,30 @@
 [
  {
+  "id": "imagegen",
+  "title": "AI 批量生图工具",
+  "subtitle": "提示词文档 → 一整套效果图",
+  "category": "新上线",
+  "tag": "AIGC · 批量生图",
+  "summary": "上传提示词文档（Markdown），先生成第一张确认效果，满意再一键批量生成其余；生成结果浮在一圈 3D 画廊里，可单张修改提示词、失败刷新重试、打包下载 ZIP。接口固定为 TokenOne 中转站并由本站转发，API Key 自己填写、服务器不保存；支持 gpt-image-2.5 sunburst / flare 及 2K、4K 等模型。",
+  "featured": true,
+  "links": [
+   {
+    "label": "打开工具",
+    "url": "./imagegen/"
+   },
+   {
+    "label": "GitHub",
+    "url": "https://github.com/bjwlxyzhuzhu/AIshalong/tree/main/dist/imagegen"
+   }
+  ],
+  "tags": [
+   "AIGC",
+   "批量生图"
+  ],
+  "detail": "",
+  "awards": []
+ },
+ {
   "id": "jianglian",
   "title": "匠链·智能体货架平台",
   "subtitle": "宝鸡装备制造 · 移动端 MVP",
