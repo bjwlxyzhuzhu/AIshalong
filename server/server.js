@@ -358,6 +358,15 @@ async function loadCatalog() {
     const seed = await readJSON(CATALOG[k].seed, []);
     if (!Array.isArray(data)) { data = seed; dirty = true; }
     const s = new Set(seen[k] || []);
+    // 种子条目带 rev 时，rev 升高后把种子的链接同步到已有条目一次（如“在线体验”改到独立平台）
+    const revs = seen[k + ":rev"] || {};
+    for (const x of seed) {
+      if (!x.id || !x.rev || (revs[x.id] || 0) >= x.rev) continue;
+      const y = data.find(d => d.id === x.id);
+      if (y && Array.isArray(x.links)) { y.links = x.links; if (x.subtitle) y.subtitle = x.subtitle; dirty = true; }
+      revs[x.id] = x.rev; seenDirty = true;
+    }
+    seen[k + ":rev"] = revs;
     for (const [i, x] of seed.entries()) {
       if (!x.id || s.has(x.id)) continue;
       s.add(x.id); seenDirty = true;
