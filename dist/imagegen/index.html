@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI 批量生图工具 · NexAI 创新工坊</title>
+<title>AI批量生图王 · NexAI 创新工坊</title>
 <meta name="description" content="上传提示词文档，先生成第一张确认效果，再一口气批量生成其余，图片在一圈漂浮的画廊里展开。接口固定为 TokenOne 中转站，API Key 自己填。">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230A0E11'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='16' fill='%23EEF4F6' text-anchor='middle'%3E%E5%9B%BE%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230A0E11'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='16' fill='%23EEF4F6' text-anchor='middle'%3E%E7%8E%8B%3C/text%3E%3C/svg%3E">
 <style>
 @font-face{font-family:"Newsreader";src:url(fonts/newsreader.woff2) format("woff2");font-weight:300 500;font-display:swap}
 @font-face{font-family:"Geist Mono";src:url(fonts/geist-mono.woff2) format("woff2");font-weight:100 900;font-display:swap}
@@ -48,7 +48,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 </head>
 <body>
 <header class="nav">
-  <a class="wordmark" href="#top">生图台<i>.</i></a>
+  <a class="wordmark" href="#top">生图王<i>.</i></a>
   <nav class="links" aria-label="页面"><a href="#wall">画廊</a><i>/</i><a href="#console">控制台</a><i>/</i><a href="../index.html">NexAI 首页</a></nav>
 </header>
 
@@ -187,7 +187,7 @@ footer{padding:26px clamp(16px,3.2vw,46px) 40px;border-top:1px solid var(--line)
 </style>
 <section class="console" id="console">
   <form class="brief" id="brief" onsubmit="return false">
-    <span class="kicker">AI 批量生图工具 · Batch image studio</span>
+    <span class="kicker">AI批量生图王 · Batch image studio</span>
     <h2 class="briefTitle">先看一张，再生成一整套。</h2>
     <div class="locked"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><div><b>接口已锁定：TokenOne 中转站</b><br><span>token.agentone.work · 经本站转发，Key 不保存在服务器</span></div></div>
     <div class="f"><label for="key">你的 API Key</label><input class="in" id="key" type="password" autocomplete="off" placeholder="sk-…"></div>
@@ -223,7 +223,7 @@ footer{padding:26px clamp(16px,3.2vw,46px) 40px;border-top:1px solid var(--line)
     <div id="grid"><div class="none">上传提示词文档后，这里列出每一张图。</div></div>
   </div>
 </section>
-<footer><span>NexAI 创新工坊 · 朱丽叶老师 · AI 批量生图工具</span><span>图片只保存在你的浏览器里，关闭页面前请先打包下载。</span></footer>
+<footer><span>NexAI 创新工坊 · 朱丽叶老师 · AI批量生图王</span><span>图片只保存在你的浏览器里，关闭页面前请先打包下载。</span></footer>
 
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
   <button type="button" class="x" id="lbClose" aria-label="关闭">×</button>
@@ -399,7 +399,7 @@ async function zip(files){
   const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
   return new Blob([...parts,...cen,e],{type:"application/zip"});
 }
-$("#zip").onclick=async()=>{const z=await zip(S.items.filter(x=>x.blob).map(x=>({name:fname(x),blob:x.blob})));const a=document.createElement("a");a.href=URL.createObjectURL(z);a.download="AI批量生图.zip";document.body.appendChild(a);a.click();a.remove();};
+$("#zip").onclick=async()=>{const z=await zip(S.items.filter(x=>x.blob).map(x=>({name:fname(x),blob:x.blob})));const a=document.createElement("a");a.href=URL.createObjectURL(z);a.download="AI批量生图王.zip";document.body.appendChild(a);a.click();a.remove();};
 try{window.addEventListener("beforeunload",e=>{if(S.items.some(x=>x.blob)){e.preventDefault();e.returnValue="";}});}catch(e){}
 
 /* 大图 */

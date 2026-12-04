@@ -361,9 +361,11 @@ async function loadCatalog() {
     for (const [i, x] of seed.entries()) {
       if (!x.id || s.has(x.id)) continue;
       s.add(x.id); seenDirty = true;
-      if (!data.some(y => y.id === x.id || y.title === x.title || y.name === x.name)) { data.splice(Math.min(i, data.length), 0, x); dirty = true; }
+      if (!data.some(y => y.id === x.id || (x.title && y.title === x.title) || (x.name && y.name === x.name))) { data.splice(Math.min(i, data.length), 0, x); dirty = true; }
     }
     seen[k] = [...s];
+    // 作品改名：AI 批量生图工具 → AI批量生图王（只改未被后台手动改过的旧名）
+    if (k === "works") for (const x of data) if (x.id === "imagegen" && x.title === "AI 批量生图工具") { x.title = "AI批量生图王"; dirty = true; }
     if (data.some(x => !Array.isArray(x.tags) || !x.tags.length)) dirty = true;
     data = data.map(x => migrateTags(k, x)).map(CLEAN[k]).filter(Boolean);
     if (dirty) await writeJSON(CATALOG[k].file, data);
@@ -500,7 +502,7 @@ async function chatJSON(messages, { maxTokens = 600, timeout = 15000 } = {}) {
 }
 require("./jianglian")(app, { express, chatJSON, hasLLM: () => !!llm().apiKey, modelName: () => llm().model || "deepseek-chat", limited, clientIp, DATA_DIR, PUBLIC_DIR });
 
-/* ---------------- AI 批量生图工具（/imagegen/，接口 /api/imagegen，固定转发到 TokenOne） ---------------- */
+/* ---------------- AI批量生图王（/imagegen/，接口 /api/imagegen，固定转发到 TokenOne） ---------------- */
 require("./imagegen")(app, { express, limited, clientIp });
 
 app.use("/api", (req, res) => res.status(404).json({ error: "接口不存在" }));

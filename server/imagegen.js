@@ -1,4 +1,4 @@
-/* AI 批量生图工具（/imagegen/）的转发接口，挂在 /api/imagegen
+/* AI批量生图王（/imagegen/）的转发接口，挂在 /api/imagegen
  *
  * - 图片接口地址固定为 TokenOne 中转站，前端不能改，避免被当成任意转发器使用。
  * - API Key 由使用者自己在页面填写，随请求原样转给中转站；服务端不记录、不保存。
