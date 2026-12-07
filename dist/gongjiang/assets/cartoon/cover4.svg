@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 736" width="600" height="736">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe6ff"/><stop offset="1" stop-color="#d9c8ff"/></linearGradient></defs>
+<rect width="600" height="736" fill="url(#g)"/>
+<g fill="#fff" opacity=".5"><circle cx="90" cy="110" r="40"/><circle cx="130" cy="100" r="30"/><circle cx="500" cy="150" r="34"/><circle cx="535" cy="140" r="24"/></g>
+<g transform="translate(190 420) scale(0.95)">
+ <ellipse cx="0" cy="250" rx="95" ry="14" fill="#000" opacity=".12"/>
+ <path d="M-80 250 C-80 160 -55 130 0 130 C55 130 80 160 80 250 Z" fill="#2a5aa8"/>
+ <rect x="-40" y="150" width="80" height="100" rx="8" fill="#3b6fc4"/>
+ <rect x="-52" y="140" width="14" height="110" fill="#f2a33a"/><rect x="38" y="140" width="14" height="110" fill="#f2a33a"/>
+ <rect x="-22" y="170" width="44" height="26" rx="4" fill="#24518f"/>
+ 
+ <circle cx="0" cy="78" r="56" fill="#f6d3b3"/>
+ <circle cx="-20" cy="84" r="6.5" fill="#22324a"/><circle cx="20" cy="84" r="6.5" fill="#22324a"/>
+ <circle cx="-18" cy="82" r="2" fill="#fff"/><circle cx="22" cy="82" r="2" fill="#fff"/>
+ <circle cx="-34" cy="100" r="8" fill="#f4a79b" opacity=".55"/><circle cx="34" cy="100" r="8" fill="#f4a79b" opacity=".55"/>
+ <path d="M-12 106 Q0 116 12 106" fill="none" stroke="#9a4d3b" stroke-width="4" stroke-linecap="round"/>
+ <path d="M-62 56 Q-60 2 0 0 Q60 2 62 56 Z" fill="#f6c431"/><rect x="-72" y="50" width="144" height="14" rx="7" fill="#e0a91a"/><rect x="-6" y="2" width="12" height="50" rx="5" fill="#e0a91a"/>
+</g><g transform="translate(420 360)"><rect x="-90" y="-170" width="180" height="330" rx="26" fill="#14284e"/><rect x="-76" y="-150" width="152" height="290" rx="14" fill="#fff"/><rect x="-60" y="-130" width="120" height="30" rx="8" fill="#f2a33a"/><text x="0" y="-108" font-size="20" font-weight="800" text-anchor="middle" fill="#fff" font-family="Microsoft YaHei,sans-serif">技能短视频</text><g transform="translate(0 -20)"><circle r="40" fill="#2a5aa8"/><rect x="-7.199999999999999" y="-50.0" width="14.399999999999999" height="16.0" fill="#2a5aa8" transform="rotate(0)"/><rect x="-7.199999999999999" y="-50.0" width="14.399999999999999" height="16.0" fill="#2a5aa8" transform="rotate(45)"/><rect x="-7.199999999999999" y="-50.0" width="14.399999999999999" height="16.0" fill="#2a5aa8" transform="rotate(90)"/><rect x="-7.199999999999999" y="-50.0" width="14.399999999999999" height="16.0" fill="#2a5aa8" transform="rotate(135)"/><rect x="-7.199999999999999" y="-50.0" width="14.399999999999999" height="16.0" fill="#2a5aa8" transform="rotate(180)"/><rect x="-7.199999999999999" y="-50.0" width="14.399999999999999" height="16.0" fill="#2a5aa8" transform="rotate(225)"/><rect x="-7.199999999999999" y="-50.0" width="14.399999999999999" height="16.0" fill="#2a5aa8" transform="rotate(270)"/><rect x="-7.199999999999999" y="-50.0" width="14.399999999999999" height="16.0" fill="#2a5aa8" transform="rotate(315)"/><circle r="16.0" fill="#fff"/></g><circle cx="0" cy="100" r="18" fill="#e0574f"/><path d="M-6 92 L10 100 L-6 108 Z" fill="#fff"/></g></svg>
