@@ -9,7 +9,7 @@ RUN mkdir -p /data \
  && test -s public/index.html && test -s public/education/index.html && test -s public/enterprise/index.html \
  && test -s public/government/index.html && test -s public/justice/index.html && test -s public/bank/index.html \
  && test -s public/medical/index.html && test -s public/customs/index.html && test -s public/imagegen/index.html \
- && test -s public/justice/vendor/three.min.js && test -s public/admin/index.html \
+ && test -s public/justice/vendor/three.min.js && test -s public/haiguan/index.html && test -s public/haiguan/vendor/three.min.js && test -s public/admin/index.html \
  && test -s public/portal-assets/salon-qr.png && test -s public/portal-assets/skills.json && test -s public/portal-assets/works.json \
  && test -s public/portal-assets/avatar-1.webp && test -s public/portal-assets/avatar-2.webp \
  && test -s public/jianglian/index.html && test -s public/jianglian/app.js && test -s public/jianglian/rules.js && test -s public/jianglian/data.js \
