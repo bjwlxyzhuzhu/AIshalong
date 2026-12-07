@@ -3,7 +3,7 @@ NexAI 海关版 · 《与AI共事——海关工作的人工智能新实践》�
 【部署】已集成在 AIshalong 仓库 dist/haiguan/，随镜像发布，访问地址：
   https://salon.tokenone.work/haiguan/
 （二维码 assets/qr.png 指向这个地址；目录名改了需重新生成。）
-  配套平台“关员智能体超市”：https://aimart.app.tokenone.work/haiguan/
+  配套平台“关员智能体超市”：https://aimart.app.tokenone.work/
 
 【课程安排】（默认 09:00—10:30，改时间请改 game.js 里 MODS 的 time/end）
   01 报到大厅      开篇      09:00—09:08  关员的一天、千问录音、WorkBuddy
