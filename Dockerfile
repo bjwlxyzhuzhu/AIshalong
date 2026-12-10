@@ -11,9 +11,11 @@ RUN mkdir -p /data \
  && test -s public/medical/index.html && test -s public/customs/index.html && test -s public/imagegen/index.html \
  && test -s public/justice/vendor/three.min.js && test -s public/haiguan/index.html && test -s public/haiguan/vendor/three.min.js && test -s public/medical/vendor/three.min.js && test -s public/gongjiang/index.html && test -s public/gongjiang/vendor/three.min.js && test -s public/admin/index.html \
  && test -s public/portal-assets/salon-qr.png && test -s public/portal-assets/skills.json && test -s public/portal-assets/works.json \
+ && test -s public/portal-assets/courseware.json && test -s public/courseware/qidao-manbing/index.html && test -s public/courseware/qidao-manbing/assets/three.min.js \
  && test -s public/portal-assets/avatar-1.webp && test -s public/portal-assets/avatar-2.webp \
  && test -s public/jianglian/index.html && test -s public/jianglian/app.js && test -s public/jianglian/rules.js && test -s public/jianglian/data.js \
  && node --check server.js && node --check jianglian.js && node --check imagegen.js \
+ && node -e "require.resolve('mammoth');require.resolve('pdfjs-dist/legacy/build/pdf.mjs');require.resolve('pdfjs-dist/cmaps/UniGB-UCS2-H.bcmap')" \
  && PUBLIC_DIR=/app/public node -e "const R=require('/app/public/jianglian/rules.js');if(R.classify('军品图号JP-0712').level!=='secret')process.exit(1)"
 ENV PORT=80 DATA_DIR=/data PUBLIC_DIR=/app/public
 VOLUME ["/data"]

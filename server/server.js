@@ -91,6 +91,8 @@ let kb = [];
 let chunks = [];
 const CATS = ["课堂实录", "讲座培训", "企业沟通", "其他"];
 const TEXT_EXT = /\.(txt|md|srt|vtt|csv|json)$/i;
+const DOC_EXT = /\.(pdf|docx)$/i;
+const KB_EXT = /\.(txt|md|srt|vtt|csv|json|pdf|docx)$/i;
 async function loadKB() { kb = await readJSON(KB_INDEX, []); rebuildIndex(); }
 const saveKB = async () => { await writeJSON(KB_INDEX, kb); rebuildIndex(); };
 function cleanTranscript(t) {
@@ -267,10 +269,57 @@ function decodeText(buf) {
   try { return new TextDecoder("utf-8", { fatal: true }).decode(buf).replace(/^\uFEFF/, ""); }
   catch { try { return new TextDecoder("gb18030").decode(buf); } catch { return buf.toString("utf8"); } }
 }
+// PDF：pdfjs-dist（带中文 CMap）逐页抽取文字；DOCX：mammoth 抽取正文
+let pdfjsP = null;
+async function pdfText(file) {
+  if (!pdfjsP) {
+    // pdfjs 在 Node 下靠 @napi-rs/canvas 提供 DOMMatrix；万一镜像里原生包加载失败，只做文字提取时用最小替身即可
+    try { require("@napi-rs/canvas"); } catch {
+      if (typeof globalThis.DOMMatrix === "undefined") globalThis.DOMMatrix = class DOMMatrix {
+        constructor(m) { const a = Array.isArray(m) && m.length >= 6 ? m : [1, 0, 0, 1, 0, 0]; [this.a, this.b, this.c, this.d, this.e, this.f] = a; }
+        multiplySelf() { return this; } preMultiplySelf() { return this; } translate() { return this; } scale() { return this; } invertSelf() { return this; }
+      };
+    }
+    pdfjsP = import("pdfjs-dist/legacy/build/pdf.mjs");
+  }
+  const pdfjs = await pdfjsP;
+  const root = path.dirname(require.resolve("pdfjs-dist/package.json"));
+  const doc = await pdfjs.getDocument({
+    data: new Uint8Array(await fsp.readFile(file)),
+    cMapUrl: path.join(root, "cmaps") + path.sep, cMapPacked: true,
+    standardFontDataUrl: path.join(root, "standard_fonts") + path.sep,
+    useSystemFonts: false, disableFontFace: true, isEvalSupported: false, verbosity: 0
+  }).promise;
+  const pages = [];
+  try {
+    for (let i = 1; i <= doc.numPages; i++) {
+      const page = await doc.getPage(i);
+      const tc = await page.getTextContent();
+      let line = "", out = [];
+      for (const it of tc.items) { if (typeof it.str !== "string") continue; line += it.str; if (it.hasEOL) { out.push(line); line = ""; } }
+      if (line) out.push(line);
+      pages.push(out.join("\n"));
+      page.cleanup();
+    }
+  } finally { await doc.destroy(); }
+  // 中文 PDF 抽出来常在汉字间夹空格，去掉汉字之间的单个空格
+  return pages.join("\n\n").replace(/([\u4e00-\u9fff\u3000-\u303f\uff00-\uffef])[ \t]+(?=[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef])/g, "$1").replace(/[ \t]+\n/g, "\n");
+}
+async function docxText(file) {
+  const mammoth = require("mammoth");
+  const r = await mammoth.extractRawText({ path: file });
+  return r.value || "";
+}
+async function extractText(f) {
+  const ext = path.extname(f.originalname).toLowerCase();
+  if (ext === ".pdf") return pdfText(f.path);
+  if (ext === ".docx") return docxText(f.path);
+  return decodeText(await fsp.readFile(f.path));
+}
 const upload = multer({
   storage: multer.diskStorage({ destination: KB_FILES, filename: (req, f, cb) => cb(null, uid() + (path.extname(f.originalname).toLowerCase().replace(/[^.a-z0-9]/g, "") || "")) }),
   limits: { fileSize: 20 * 1024 * 1024, files: 20 },
-  fileFilter: (req, f, cb) => { f.originalname = Buffer.from(f.originalname, "latin1").toString("utf8"); cb(null, TEXT_EXT.test(f.originalname)); }
+  fileFilter: (req, f, cb) => { f.originalname = Buffer.from(f.originalname, "latin1").toString("utf8"); cb(null, KB_EXT.test(f.originalname)); }
 });
 const pub = d => { const { text, ...rest } = d; return Object.assign(rest, { preview: (text || "").slice(0, 120) }); };
 app.get("/api/admin/kb", requireAdmin, (req, res) => res.json({ docs: kb.map(pub), chunks: chunks.length }));
@@ -279,9 +328,14 @@ app.post("/api/admin/kb/upload", requireAdmin, upload.array("files", 20), async 
   const cat = CATS.includes(req.body.category) ? req.body.category : "其他";
   const added = [];
   for (const f of req.files || []) {
-    const text = cleanTranscript(decodeText(await fsp.readFile(f.path)));
+    const isDoc = DOC_EXT.test(f.originalname);
+    let text = "", err = "";
+    try { text = cleanTranscript(await extractText(f)); }
+    catch (e) { err = "解析失败：" + String(e && e.message || e).slice(0, 120); }
     await fsp.rm(f.path, { force: true });   // 文字已入库，原文件不保留
-    const d = { id: uid(), title: (req.body.title && req.files.length === 1 ? req.body.title : f.originalname.replace(/\.[^.]+$/, "")).slice(0, 120), category: cat, kind: "text", original: f.originalname, size: f.size, createdAt: now(), updatedAt: now(), status: text ? "ready" : "error", text, chars: text.length, error: text ? "" : "文件里没有读到文字" };
+    if (!text && !err) err = /\.pdf$/i.test(f.originalname) ? "PDF 里没有读到文字（可能是扫描件或图片版，需先做文字识别）" : "文件里没有读到文字";
+    const kind = isDoc ? path.extname(f.originalname).slice(1).toLowerCase() : "text";
+    const d = { id: uid(), title: (req.body.title && req.files.length === 1 ? req.body.title : f.originalname.replace(/\.[^.]+$/, "")).slice(0, 120), category: cat, kind, original: f.originalname, size: f.size, createdAt: now(), updatedAt: now(), status: text ? "ready" : "error", text, chars: text.length, error: text ? "" : err };
     kb.unshift(d); added.push(d.id);
   }
   await saveKB();

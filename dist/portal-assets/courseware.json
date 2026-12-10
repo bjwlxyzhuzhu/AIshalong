@@ -1,0 +1,15 @@
+[
+  {
+    "id": "qidao-manbing",
+    "title": "气道慢病管理组学科建设专题汇报",
+    "subtitle": "对标国家临床重点专科，做实呼吸慢病全程管理",
+    "category": "医疗",
+    "tags": ["医疗", "学科建设", "呼吸慢病"],
+    "summary": "20 页交互式网页汇报：可拖动旋转的 3D 肺部气流演示、哮喘与慢阻肺气道病理动画、患者就诊旅程痛点、学科建设规划与路线图。",
+    "speaker": "宝鸡市中心医院 呼吸与危重症医学科 · 汇报人 王宝锋",
+    "date": "2026-12-05",
+    "pages": 20,
+    "cover": "./portal-assets/courseware/qidao-manbing-cover.jpg",
+    "url": "./courseware/qidao-manbing/index.html"
+  }
+]

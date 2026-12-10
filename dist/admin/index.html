@@ -106,7 +106,7 @@ details.manual{margin-top:10px}details.manual summary{cursor:pointer;font-size:1
   <!-- 知识库 -->
   <section class="panel on" id="p-kb">
     <h2>记忆知识库</h2>
-    <p class="lead">把朱老师的课堂实录、讲座培训、企业沟通的<b>文字稿</b>放进来（比如千问“录音纪要”导出的文字），数字人回答时会检索这些内容。支持上传 .txt / .md / .srt / .vtt 文件，也可以直接粘贴。</p>
+    <p class="lead">把朱老师的课堂实录、讲座培训、企业沟通的<b>文字稿</b>放进来（比如千问“录音纪要”导出的文字），数字人回答时会检索这些内容。支持上传 .txt / .md / .srt / .vtt 文字稿，以及 PDF、Word（.docx）文档（自动提取正文入库），也可以直接粘贴。</p>
     <div class="grid2">
       <div class="box">
         <h3>上传文件</h3>
@@ -114,7 +114,7 @@ details.manual{margin-top:10px}details.manual summary{cursor:pointer;font-size:1
         <select id="upCat"><option>课堂实录</option><option>讲座培训</option><option>企业沟通</option><option>其他</option></select>
         <label>标题（只上传 1 个文件时生效，可不填）</label>
         <input type="text" id="upTitle" placeholder="如：2026-10 虢镇戒毒所《与AI共事》讲座">
-        <div class="drop" id="drop" style="margin-top:14px"><b>点击或拖入文件</b><small>txt / md / srt / vtt（UTF-8 或 GBK 编码均可）<br>单个不超过 20MB，一次最多 20 个</small><input type="file" id="file" multiple hidden accept=".txt,.md,.srt,.vtt,.csv,.json"></div>
+        <div class="drop" id="drop" style="margin-top:14px"><b>点击或拖入文件</b><small>txt / md / srt / vtt（UTF-8 或 GBK 编码均可）/ pdf / docx<br>扫描版 PDF 需先做文字识别；单个不超过 20MB，一次最多 20 个</small><input type="file" id="file" multiple hidden accept=".txt,.md,.srt,.vtt,.csv,.json,.pdf,.docx"></div>
         <div class="msg" id="upMsg"></div>
       </div>
       <div class="box">
@@ -284,7 +284,7 @@ const ST={ready:"已就绪",error:"出错"};
 async function loadKB(){const j=await api("/api/admin/kb");const d=j.docs;
   const by=c=>d.filter(x=>x.category===c).length;
   $("#kbStats").innerHTML=`<span class="stat"><b>${d.length}</b>条实录</span><span class="stat"><b>${d.filter(x=>x.status==="ready").length}</b>条可检索</span><span class="stat"><b>${j.chunks}</b>个知识片段</span><span class="stat">课堂实录 ${by("课堂实录")} · 讲座培训 ${by("讲座培训")} · 企业沟通 ${by("企业沟通")}</span>`;
-  $("#kbList").innerHTML=d.length?d.map(x=>`<tr><td><b>${esc(x.title)}</b><br><small style="color:#8a7a6d">${esc((x.updatedAt||"").slice(0,16).replace("T"," "))}${x.size?" · "+(x.size/1048576).toFixed(1)+"MB":""}</small></td><td><span class="tag">${esc(x.category)}</span></td><td>📄 文字稿</td><td><span class="tag st-${x.status}">${ST[x.status]||x.status}</span>${x.error?`<div class="hint" style="color:#c0392b;max-width:220px">${esc(x.error)}</div>`:""}</td><td><div class="pv">${esc(x.preview)||"—"}</div>${x.chars?`<small style="color:#8a7a6d">${x.chars} 字</small>`:""}</td><td><div class="ops"><button class="btn ghost sm" data-ed="${x.id}">查看/校对</button><button class="btn danger sm" data-del="${x.id}">删除</button></div></td></tr>`).join(""):`<tr><td colspan="6" style="color:#8a7a6d;padding:24px">还没有内容。先放一段课堂实录或讲座的文字稿吧。</td></tr>`;}
+  $("#kbList").innerHTML=d.length?d.map(x=>`<tr><td><b>${esc(x.title)}</b><br><small style="color:#8a7a6d">${esc((x.updatedAt||"").slice(0,16).replace("T"," "))}${x.size?" · "+(x.size/1048576).toFixed(1)+"MB":""}</small></td><td><span class="tag">${esc(x.category)}</span></td><td>${x.kind==="pdf"?"📕 PDF":x.kind==="docx"?"📘 Word":"📄 文字稿"}</td><td><span class="tag st-${x.status}">${ST[x.status]||x.status}</span>${x.error?`<div class="hint" style="color:#c0392b;max-width:220px">${esc(x.error)}</div>`:""}</td><td><div class="pv">${esc(x.preview)||"—"}</div>${x.chars?`<small style="color:#8a7a6d">${x.chars} 字</small>`:""}</td><td><div class="ops"><button class="btn ghost sm" data-ed="${x.id}">查看/校对</button><button class="btn danger sm" data-del="${x.id}">删除</button></div></td></tr>`).join(""):`<tr><td colspan="6" style="color:#8a7a6d;padding:24px">还没有内容。先放一段课堂实录或讲座的文字稿吧。</td></tr>`;}
 const drop=$("#drop"),file=$("#file");
 drop.onclick=()=>file.click();
 ["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("over")}));
@@ -292,7 +292,7 @@ drop.onclick=()=>file.click();
 drop.addEventListener("drop",e=>up(e.dataTransfer.files));file.onchange=()=>up(file.files);
 function up(files){if(!files.length)return;const fd=new FormData();[...files].forEach(f=>fd.append("files",f));fd.append("category",$("#upCat").value);fd.append("title",$("#upTitle").value);
   const x=new XMLHttpRequest();x.open("POST","/api/admin/kb/upload");x.upload.onprogress=e=>{if(e.lengthComputable)say($("#upMsg"),`上传中 ${Math.round(e.loaded/e.total*100)}%…`,true)};
-  x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch{}if(x.status===200){say($("#upMsg"),`已加入 ${j.added} 个文件${j.added<files.length?"（有文件格式不支持被跳过）":""}`,true);$("#upTitle").value="";loadKB()}else say($("#upMsg"),j.error||"上传失败")};
+  x.upload.onload=()=>say($("#upMsg"),"上传完成，正在解析文档…",true);x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch{}if(x.status===200){say($("#upMsg"),`已加入 ${j.added} 个文件${j.added<files.length?"（有文件格式不支持被跳过）":""}`,true);$("#upTitle").value="";loadKB()}else say($("#upMsg"),j.error||"上传失败")};
   x.onerror=()=>say($("#upMsg"),"上传失败，请检查网络");x.send(fd);file.value=""}
 $("#txSave").onclick=async()=>{try{await api("/api/admin/kb/text",{method:"POST",body:JSON.stringify({title:$("#txTitle").value,category:$("#txCat").value,text:$("#txText").value})});$("#txTitle").value=$("#txText").value="";say($("#txMsg"),"已加入知识库",true);loadKB()}catch(e){say($("#txMsg"),e.message)}};
 let cur="";

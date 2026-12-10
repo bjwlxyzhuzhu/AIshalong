@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>气道慢病管理组学科建设专题汇报</title>
+<meta name="claude:search" content="一份可翻页的交互式学科建设汇报演示，共20页，主题是呼吸科气道慢病（哮喘、慢阻肺）全程管理。包含可拖动旋转的3D肺部气流演示、哮喘与慢阻肺气道病理动画、卡通医护与患者场景、患者就诊旅程痛点、建设规划与路线图。用方向键或按钮翻页，像一套网页版PPT。">
+<style>
+/* VOICE  专业、克制、带温度：学科汇报的严谨 + 患者视角的共情
+   IDEA   一口气：呼吸波形贯穿全片，从患者的一口气讲到学科的全链条
+   PICTURE 3D 肺与气流、气道横断面病理动画、自绘卡通医护与患者、医院与佐证原图
+   COLOUR 深海蓝夜景（3D/封面）+ 清透浅灰白；医院蓝为主，青绿表“通畅”，珊瑚红表“炎症/痛点”
+   TYPE   Noto Sans SC 正文与标题，Noto Serif SC 用于共情金句；四级字号 */
+:root{--ink:#10233b;--deep:#0b1a2c;--paper:#f3f6f9;--card:#ffffff;--sea:#1f6fb2;--teal:#17a39c;--coral:#e8603f;--sun:#f2b33d;--mut:#5a6b7e;--line:#dbe3ea;--k:1;
+ --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei","WenQuanYi Zen Hei",sans-serif;--serif:"Noto Serif SC","Songti SC","SimSun","WenQuanYi Zen Hei",serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#071321;overflow:hidden;font-family:var(--sans);color:var(--ink)}
+#stage{position:fixed;left:50%;top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--k));overflow:hidden;background:var(--paper)}
+.slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .55s ease,visibility .55s;background:var(--paper);overflow:hidden}
+.slide.on{opacity:1;visibility:visible}
+.slide.dark{background:radial-gradient(1200px 800px at 30% 40%,#16365a 0%,var(--deep) 60%,#060f1b 100%);color:#e9f1f8}
+h1,h2,h3,h4,p{margin:0}
+.rv{opacity:0}
+.slide.on .rv{animation:rise .8s cubic-bezier(.2,.7,.2,1) var(--d,0s) both}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.slide.on .pop-in{animation:popin .7s cubic-bezier(.3,1.4,.5,1) var(--d,0s) both}
+@keyframes popin{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+body.static .slide.on .rv,body.static .slide.on .pop-in{animation:none;opacity:1}
+/* 页眉页脚 */
+.hd{position:absolute;left:96px;right:96px;top:58px}
+.tag{font-size:17px;color:var(--sea);font-weight:700;display:flex;align-items:center;gap:10px}
+.tag::before{content:"";width:28px;height:4px;border-radius:2px;background:var(--teal)}
+.hd h2{font-size:44px;font-weight:900;line-height:1.15;margin-top:10px;letter-spacing:.5px}
+.hd h2 small{font-size:22px;font-weight:500;color:var(--mut);margin-left:16px}
+.bd{position:absolute;left:96px;right:96px;top:190px;bottom:92px}
+footer{position:absolute;left:96px;right:96px;bottom:26px;height:36px;display:flex;align-items:center;gap:12px;font-size:15px;color:var(--mut);border-top:1px solid var(--line);padding-top:10px}
+footer img{width:26px;height:26px;border-radius:50%}
+footer b{margin-left:auto;font-weight:500;font-variant-numeric:tabular-nums}
+.dark footer{border-color:rgba(255,255,255,.12);color:#9fb3c8}
+.dark .tag{color:#7cc6f2}.dark .hd h2{color:#fff}
+.note{font-size:16px;color:var(--mut)}
+.dark .note{color:#8ea5bc}
+/* 通用卡片 */
+.card{background:var(--card);border-radius:18px;padding:28px 30px;box-shadow:0 1px 0 rgba(16,35,59,.04),0 10px 30px -12px rgba(16,35,59,.18)}
+.card h3{font-size:27px;font-weight:700;margin-bottom:10px}
+.card p,.card li{font-size:21px;line-height:1.6;color:#33475b}
+ul.dots{margin:0;padding:0;list-style:none}
+ul.dots li{position:relative;padding-left:22px;margin:6px 0}
+ul.dots li::before{content:"";position:absolute;left:2px;top:.72em;width:8px;height:8px;border-radius:50%;background:var(--teal)}
+.chip{display:inline-block;padding:5px 14px;border-radius:999px;font-size:16px;font-weight:700;background:#e5f1fb;color:var(--sea)}
+.chip.t{background:#dff4f2;color:#0f7f79}.chip.c{background:#fde6df;color:#c2452a}.chip.s{background:#fdf0d4;color:#9a6a06}
+.grid{display:grid;gap:22px}
+.big{font-size:64px;font-weight:900;line-height:1;color:var(--sea);font-variant-numeric:tabular-nums}
+.big small{font-size:22px;font-weight:700;margin-left:6px;color:var(--mut)}
+img.zoom{cursor:zoom-in}
+/* 控制条 */
+#ui{position:fixed;right:18px;top:16px;opacity:.55;transition:opacity .3s;display:flex;gap:8px;z-index:20;align-items:center}
+#ui button{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:var(--ink);font-size:18px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#ui button:focus-visible,.slide button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+#cnt{color:#cfe0ef;font-size:14px;min-width:56px;text-align:center;font-variant-numeric:tabular-nums}
+#bar{position:fixed;left:0;top:0;height:4px;background:linear-gradient(90deg,var(--teal),var(--sea));z-index:20;transition:width .5s}
+#ui:hover,#ui:focus-within{opacity:1}
+#menu{position:fixed;right:18px;top:70px;width:340px;max-height:70vh;overflow:auto;background:#fff;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.35);z-index:21;display:none;padding:10px}
+#menu.open{display:block}
+#menu ol{list-style:none;margin:0;padding:0}
+#menu button{width:100%;text-align:left;border:0;background:none;padding:9px 10px;font:15px var(--sans);color:var(--ink);border-radius:8px;cursor:pointer;display:flex;gap:10px}
+#menu button:hover{background:#eef4f9}#menu b{color:var(--sea);font-variant-numeric:tabular-nums}
+#box{position:fixed;inset:0;background:rgba(5,12,22,.88);display:none;z-index:30;align-items:center;justify-content:center;flex-direction:column;gap:14px;cursor:zoom-out}
+#box.open{display:flex}#box img{max-width:92vw;max-height:84vh;border-radius:8px;background:#fff}#box p{color:#dbe6f1;font-size:15px}
+
+/* ===== S1 封面 ===== */
+#s1 .bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.9)}
+#s1 .veil{position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,22,40,.94) 0%,rgba(8,22,40,.82) 45%,rgba(8,22,40,.25) 100%)}
+#s1 .cv{position:absolute;left:110px;top:150px;width:900px}
+#s1 .kicker{font-size:20px;color:#8fd6d1;font-weight:700}
+#s1 h1{font-size:66px;line-height:1.18;font-weight:900;color:#fff;margin:22px 0 22px}
+#s1 .sub{font-size:30px;color:#cfe2f3;font-weight:500}
+#s1 .meta{margin-top:56px;font-size:20px;line-height:1.9;color:#b9cde0}
+#s1 .logo{position:absolute;right:110px;top:110px;width:150px;height:150px;border-radius:50%;box-shadow:0 0 0 8px rgba(255,255,255,.15)}
+#s1 .motto{position:absolute;right:110px;top:290px;width:150px;text-align:center;color:#fff;font-family:var(--serif);font-size:21px;line-height:1.6;font-weight:600}
+.wave{position:absolute;left:0;right:0;bottom:70px;width:100%;height:120px}
+.wave path{fill:none;stroke:#5fd3c9;stroke-width:3;stroke-dasharray:3200;stroke-dashoffset:3200;filter:drop-shadow(0 0 6px rgba(95,211,201,.8))}
+.slide.on .wave path{animation:draw 6s linear infinite}
+@keyframes draw{to{stroke-dashoffset:0}}
+body.static .wave path{stroke-dashoffset:0}
+
+/* ===== S2 共情 ===== */
+#s2{background:linear-gradient(180deg,#eaf2f8 0%,#f7f4ef 100%)}
+#s2 .txt{position:absolute;left:110px;top:120px;width:640px}
+#s2 .eyebrow{font-size:20px;color:var(--coral);font-weight:700}
+#s2 h2{font-family:var(--serif);font-size:58px;line-height:1.35;font-weight:900;margin:22px 0 30px;color:#13263d}
+#s2 .lead{font-size:23px;line-height:1.75;color:#3c4f63}
+#s2 .scene{position:absolute;right:40px;bottom:0;width:820px;height:780px}
+#s2 .bubble{position:absolute;left:150px;top:70px;max-width:460px;background:#fff;border-radius:22px;padding:20px 26px;font-size:28px;font-family:var(--serif);font-weight:600;color:#13263d;box-shadow:0 14px 34px -12px rgba(16,35,59,.35)}
+#s2 .bubble::after{content:"";position:absolute;left:200px;bottom:-16px;border:12px solid transparent;border-top:16px solid #fff;border-bottom:0}
+#s2 .bubble.pop{animation:popin .5s cubic-bezier(.3,1.4,.5,1)}
+#s2 .gp{position:absolute;left:330px;top:212px;width:190px}
+#s2 .ns{position:absolute;left:150px;top:304px;width:180px}
+#s2 .ns .al{transform-origin:40px 100px;transform:rotate(-62deg)}
+#s2 .gp .al{transform-origin:40px 100px;transform:rotate(18deg)}
+.puff{position:absolute;width:18px;height:18px;border-radius:50%;background:rgba(160,200,230,.65);left:470px;top:262px;opacity:0}
+.slide.on .puff{animation:puff 1.6s ease-out infinite}
+.puff:nth-child(2){animation-delay:.5s!important}.puff:nth-child(3){animation-delay:1s!important}
+@keyframes puff{0%{opacity:.8;transform:translate(0,0) scale(.5)}100%{opacity:0;transform:translate(46px,-40px) scale(1.6)}}
+.slide.on .cs .torso{animation:br 1.1s ease-in-out infinite;transform-origin:70px 180px}
+.slide.on .cs.grandpa .torso{animation-duration:.7s}
+@keyframes br{50%{transform:scale(1.025,1.018)}}
+.cs{display:block;width:100%;height:auto;overflow:visible}
+.cs .eyes{animation:blink 4.5s infinite;transform-origin:70px 57px}
+@keyframes blink{0%,46%,50%,100%{transform:none}48%{transform:scaleY(.1)}}
+#s2 .src{position:absolute;left:110px;bottom:40px}
+
+/* ===== S3 3D ===== */
+#lungwrap{position:absolute;left:40px;top:150px;width:920px;height:700px}
+#lung{position:absolute;inset:0;cursor:grab}
+#lung:active{cursor:grabbing}
+.nogl{color:#fff;font-size:22px;padding:200px 80px;text-align:center}
+#s3 .side{position:absolute;right:90px;top:190px;width:520px}
+#modes{display:flex;gap:10px}
+#modes button,#rot{flex:1;height:58px;border-radius:14px;border:1.5px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#dbe8f4;font:700 20px var(--sans);cursor:pointer;transition:.25s}
+#modes button.sel{background:#e9f4fb;color:var(--ink);border-color:#e9f4fb}
+#modes button[data-m=asthma].sel{background:#ffd9cf;border-color:#ffd9cf}
+#modes button[data-m=copd].sel{background:#f1e5d2;border-color:#f1e5d2}
+#mt{font-size:34px;font-weight:900;color:#fff;margin:30px 0 12px}
+#md{font-size:20px;line-height:1.75;color:#c4d4e3;min-height:176px}
+#md b{color:#ffcf7a}
+.ctl{display:flex;align-items:center;gap:14px;margin-top:22px;color:#a9bed2;font-size:17px}
+.ctl input{flex:1;accent-color:#5fd3c9;height:44px}
+#rot{flex:none;width:150px;height:44px;font-size:16px}
+#vt{width:100%;height:120px;display:block;margin-top:16px;background:rgba(255,255,255,.04);border-radius:12px}
+.vtl{display:flex;justify-content:space-between;font-size:14px;color:#8ea5bc;margin-top:6px}
+
+/* ===== S4 横断面 ===== */
+#s4 .pan{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+#s4 .p{background:#fff;border-radius:22px;padding:22px 24px 24px;box-shadow:0 10px 30px -14px rgba(16,35,59,.25)}
+#s4 svg{width:100%;height:300px;display:block}
+#s4 h3{font-size:26px;font-weight:900;margin:10px 0 6px}
+#s4 .p p{font-size:18.5px;line-height:1.65;color:#3a4d61}
+#s4 .p.a h3{color:var(--coral)}#s4 .p.c h3{color:#9a6a06}#s4 .p.n h3{color:var(--teal)}
+.sq{transform-box:fill-box;transform-origin:center}
+.slide.on .sq{animation:sq 1.4s ease-in-out infinite}
+@keyframes sq{50%{transform:scale(.86)}}
+.slide.on .flow circle{animation:flow 2.4s linear infinite}
+@keyframes flow{from{transform:translateX(-120px);opacity:0}20%{opacity:1}80%{opacity:1}to{transform:translateX(120px);opacity:0}}
+.slide.on .melt{animation:melt 5s ease-in-out infinite}
+.slide.on .bulla{animation:bulla 5s ease-in-out infinite}
+@keyframes melt{0%,20%{opacity:1}55%,85%{opacity:0}100%{opacity:1}}
+@keyframes bulla{0%,20%{opacity:0}55%,85%{opacity:1}100%{opacity:0}}
+#s4 .why{margin-top:26px;display:flex;align-items:center;gap:18px;font-size:22px;font-weight:700;color:var(--ink)}
+#s4 .why span{font-weight:400;color:var(--mut);font-size:17px}
+
+/* ===== S5 旅程 ===== */
+#s5 .road{position:absolute;left:0;right:0;top:0;height:260px}
+#s5 .road>svg{position:absolute;left:0;top:150px;width:100%;height:60px}
+#jn .jnode{position:absolute;top:150px;width:96px;height:96px;border-radius:50%;border:0;background:#fff;box-shadow:0 8px 22px -8px rgba(16,35,59,.35);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:.3s;font-family:var(--sans)}
+#jn .jnode b{font-size:34px;font-weight:900;color:var(--sea);line-height:1}
+#jn .jnode span{font-size:14px;color:var(--mut);margin-top:4px}
+#jn .jnode.sel{background:var(--sea);transform:scale(1.12)}
+#jn .jnode.sel b,#jn .jnode.sel span{color:#fff}
+#walker{position:absolute;top:0;left:0;width:140px;transition:transform 1s cubic-bezier(.5,0,.3,1)}
+#walker>div{width:80px;margin-left:30px}
+#jp{position:absolute;left:0;right:0;top:300px;display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:22px}
+#jp .jc{background:#fff;border-radius:18px;padding:28px 30px;min-height:250px;box-shadow:0 10px 28px -14px rgba(16,35,59,.25)}
+#jp h4{font-size:18px;color:var(--mut);font-weight:700;margin-bottom:10px}
+#jp p{font-size:22px;line-height:1.6}
+#jp .voice{background:#13263d;color:#fff}#jp .voice h4{color:#ffb39f}#jp .voice p{font-family:var(--serif);font-size:26px;font-weight:600}
+#jp .act{background:#e6f5f3}#jp .act h4{color:#0f7f79}
+#jp.flash .jc{animation:rise .55s both}#jp.flash .jc:nth-child(2){animation-delay:.08s}#jp.flash .jc:nth-child(3){animation-delay:.16s}
+
+/* ===== 结构类 ===== */
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.four div{border-radius:14px;padding:24px 18px;text-align:center;font-size:22px;font-weight:700;background:#fff;border:1.5px solid var(--line);color:#46596d}
+.four div.me{background:var(--sea);color:#fff;border-color:var(--sea);box-shadow:0 12px 26px -10px rgba(31,111,178,.6)}
+.three-p{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.pt{display:flex;gap:18px;align-items:flex-start}
+.pt .n{font-size:44px;font-weight:900;color:var(--teal);line-height:1;font-variant-numeric:tabular-nums}
+.six{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.six .card{position:relative;padding-top:84px;min-height:210px}.six{gap:28px}
+.six .ico{position:absolute;left:30px;top:28px;width:40px;height:40px}
+.six .k{position:absolute;right:24px;top:18px;font-size:40px;font-weight:900;color:#e4ebf2}
+.chain{display:flex;align-items:center;gap:0;justify-content:space-between}
+.chain .st{width:168px;height:168px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 10px 26px -12px rgba(16,35,59,.3);position:relative}
+.chain .st b{font-size:52px;font-weight:900;color:var(--sea);line-height:1}
+.chain .st span{font-size:17px;color:var(--mut);margin-top:6px}
+.chain .ar{flex:1;height:4px;background:repeating-linear-gradient(90deg,var(--teal) 0 14px,transparent 14px 24px);position:relative}
+.slide.on .chain .ar{animation:dash 1s linear infinite;background-size:24px 4px}
+@keyframes dash{to{background-position:24px 0}}
+.dirs{display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
+.dirs .card{text-align:center;padding:30px 14px}
+.dirs .card h3{font-size:26px}
+.dirs .card p{font-size:20px}
+table.t{width:100%;border-collapse:collapse;font-size:22px;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 10px 28px -16px rgba(16,35,59,.3)}
+table.t th{background:#13263d;color:#fff;font-weight:700;text-align:left;padding:16px 22px;font-size:20px}
+table.t td{padding:19px 22px;border-top:1px solid var(--line);color:#33475b;line-height:1.45}
+table.t td:first-child{font-weight:700;color:var(--ink)}
+table.t tr.hl td{background:#fff5f2}
+.ev{display:flex;gap:16px;align-items:stretch}
+.ev figure{margin:0;background:#fff;border-radius:14px;padding:10px;box-shadow:0 10px 26px -14px rgba(16,35,59,.35);display:flex;flex-direction:column}
+.ev img{border-radius:8px;object-fit:cover;width:100%;flex:1;min-height:0}
+.ev figcaption{font-size:14px;color:var(--mut);padding-top:8px;line-height:1.4}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:10px 18px;font-size:19px;line-height:1.5}
+.kv dt{color:var(--mut)}.kv dd{margin:0;font-weight:500}
+.bars .row{display:grid;grid-template-columns:150px 1fr 40px;align-items:center;gap:14px;margin:12px 0;font-size:19px}
+.bars .tr{height:26px;background:#e8eef4;border-radius:13px;overflow:hidden}
+.bars .fl{height:100%;border-radius:13px;background:linear-gradient(90deg,var(--teal),var(--sea));transform-origin:left}
+.slide.on .bars .fl{animation:grow 1s cubic-bezier(.2,.7,.2,1) var(--d,0s) both}
+@keyframes grow{from{transform:scaleX(0)}}
+.bars b{text-align:right;font-variant-numeric:tabular-nums}
+.stack{display:flex;height:46px;border-radius:12px;overflow:hidden;font-size:17px;font-weight:700;color:#fff}
+.stack div{display:flex;align-items:center;justify-content:center}
+.road3{display:grid;grid-template-columns:repeat(3,1fr);position:relative}
+.road3::before{content:"";position:absolute;left:8%;right:8%;top:36px;height:6px;border-radius:3px;background:linear-gradient(90deg,#9fd8d4,var(--teal),var(--sea))}
+.road3 .stg{text-align:center;position:relative}
+.road3 .dot{width:78px;height:78px;border-radius:50%;margin:0 auto 14px;background:#fff;border:6px solid var(--teal);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:var(--ink)}
+.road3 .stg:nth-child(3) .dot{border-color:var(--sea)}
+.road3 h3{font-size:27px;font-weight:900}
+.road3 p{font-size:20px;color:var(--mut);margin-top:4px}
+.qa{background:#fff;border-radius:16px;margin-bottom:12px;box-shadow:0 8px 22px -14px rgba(16,35,59,.35);overflow:hidden}
+.qa>button{width:100%;display:flex;align-items:center;gap:18px;border:0;background:none;text-align:left;padding:18px 28px;font:700 25px var(--sans);color:var(--ink);cursor:pointer;min-height:80px}
+.qa>button i{font-style:normal;width:40px;height:40px;border-radius:50%;background:#e5f1fb;color:var(--sea);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.qa>button::after{content:"+";margin-left:auto;font-size:28px;color:var(--mut);transition:.3s}
+.qa.open>button::after{transform:rotate(45deg)}
+.qa.open>button i{background:var(--sea);color:#fff}
+.qa .ans{max-height:0;overflow:hidden;transition:max-height .45s ease;padding:0 24px 0 82px}
+.qa.open .ans{max-height:200px}
+.qa .ans ul{margin:0 0 16px;padding:0;list-style:none}
+.qa .ans li{font-size:21px;color:#3a4d61;line-height:1.6;padding-left:22px;position:relative}
+.qa .ans li::before{content:"？";position:absolute;left:0;color:var(--teal);font-weight:900}
+#s16 .card{padding:20px 26px}#s16 .card p,#s16 .bars .row{font-size:18px}#s16 .bars .row{margin:7px 0}#s16 table.t{font-size:18px}#s16 table.t td{padding:8px 16px}#s16 table.t th{padding:9px 16px;font-size:17px}#s16 .big{font-size:42px}
+#s17 table.t{font-size:24px}#s17 table.t td{padding:25px 24px}#s17 table.t th{padding:20px 24px;font-size:22px}
+#s13 .dirs .card{padding:44px 14px}#s13 .grid .card{padding:34px 30px}#s13 .dirs{margin-top:30px!important}
+#s18 .road3 .dot{width:92px;height:92px;font-size:21px}#s18 .card li{font-size:22px;margin:9px 0}
+#s14 .card li,#s14 .card p,#s15 .card li,#s15 .card p{font-size:22px}#s14 .card{padding:32px 32px}
+/* 结束页 */
+#s20{background:linear-gradient(180deg,#dff0f6 0%,#f4f8f1 70%,#e9f2e2 100%)}
+#s20 .sun{position:absolute;right:220px;top:90px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#ffe39a,#f6c453);box-shadow:0 0 80px 30px rgba(255,214,110,.45)}
+#s20 .hill{position:absolute;left:-100px;right:-100px;bottom:-260px;height:520px;border-radius:50%;background:#bfe0c4}
+#s20 .hill2{position:absolute;left:600px;right:-300px;bottom:-300px;height:520px;border-radius:50%;background:#a9d3b2}
+#s20 .end{position:absolute;left:110px;top:150px;width:760px}
+#s20 h2{font-family:var(--serif);font-size:72px;font-weight:900;color:#13263d}
+#s20 .end p{font-size:24px;color:#3c4f63;line-height:1.8;margin-top:24px}
+#s20 .who{position:absolute;left:110px;bottom:70px;font-size:19px;line-height:1.8;color:#2f4357}
+#s20 .grp{position:absolute;right:120px;bottom:90px;display:flex;align-items:flex-end;gap:6px}
+#s20 .grp>div{width:150px}
+#s20 .grp .nurse .ar,#s20 .grp .doc .ar{transform-origin:100px 100px}
+.slide.on .grp .doc .ar{animation:wave 1.6s ease-in-out infinite}
+@keyframes wave{0%,100%{transform:rotate(-150deg)}50%{transform:rotate(-125deg)}}
+#s20 .grp .nurse .al{transform-origin:40px 100px;transform:rotate(-40deg)}
+.kite{position:absolute;left:880px;top:130px;width:120px}
+.slide.on .kite{animation:kite 4s ease-in-out infinite}
+@keyframes kite{50%{transform:translate(18px,-14px) rotate(6deg)}}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="stage">
+
+<!-- 1 封面 -->
+<section class="slide dark" id="s1" data-title="封面：对标国家临床重点专科">
+  <img class="bgimg" src="assets/hospital.jpg" alt="宝鸡市中心医院院区外景">
+  <div class="veil"></div>
+  <div class="cv">
+    <p class="rv kicker">国家临床重点专科 · 建设单位</p>
+    <h1 class="rv" style="--d:.15s">对标国家临床重点专科<br>做实呼吸慢病全程管理</h1>
+    <p class="rv sub" style="--d:.3s">气道慢病管理组学科建设专题汇报</p>
+    <p class="rv meta" style="--d:.45s">宝鸡市呼吸内科专业医疗质量控制中心<br>宝鸡市中心医院 呼吸与危重症医学科<br>汇报人：王宝锋　·　2026 年 12 月 5 日</p>
+  </div>
+  <img class="logo pop-in" style="--d:.5s" src="assets/logo.jpg" alt="宝鸡市中心医院呼吸与危重症医学科科徽">
+  <p class="motto rv" style="--d:.6s">精医厚德<br>崇善为民</p>
+  <svg class="wave" viewBox="0 0 1600 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 H180 Q230 70 250 40 T320 70 H520 Q570 70 590 20 T660 70 H860 Q910 70 930 40 T1000 70 H1200 Q1250 70 1270 20 T1340 70 H1600"/></svg>
+</section>
+
+<!-- 2 共情开场 -->
+<section class="slide" id="s2" data-title="序：一口气的分量">
+  <div class="txt">
+    <p class="rv eyebrow">序 · 一口气的分量</p>
+    <h2 class="rv" style="--d:.15s">对很多患者来说，<br>呼吸不是本能，<br>是每天要打的仗。</h2>
+    <p class="rv lead" style="--d:.35s">慢阻肺、哮喘、睡眠呼吸障碍……病程以“年”计算。<br>管理链条上的每一个短板，最终都会落到患者的一口气上。<br><b style="color:var(--sea)">这次汇报，我们从这一口气讲起。</b></p>
+  </div>
+  <div class="scene" aria-label="护士搀扶气喘的老人上楼">
+    <svg viewBox="0 0 820 780" style="position:absolute;inset:0" aria-hidden="true">
+      <defs><linearGradient id="st" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#d9e4ee"/><stop offset="1" stop-color="#c3d2df"/></linearGradient></defs>
+      <path d="M0 780 V700 H160 V620 H320 V540 H480 V460 H640 V380 H820 V780 Z" fill="url(#st)"/>
+      <path d="M0 700 H160 V620 H320 V540 H480 V460 H640 V380 H820" fill="none" stroke="#a9bccd" stroke-width="4"/>
+      <path d="M40 520 L760 200" stroke="#8aa1b6" stroke-width="10" stroke-linecap="round"/>
+      <g stroke="#a9bccd" stroke-width="6"><line x1="120" y1="485" x2="120" y2="660"/><line x1="320" y1="396" x2="320" y2="580"/><line x1="520" y1="307" x2="520" y2="500"/><line x1="720" y1="218" x2="720" y2="420"/></g>
+    </svg>
+    <div class="bubble" id="say">“上三楼，中间得歇两回……”</div>
+    <div class="ns" data-char="nurse"></div>
+    <div class="gp" data-char="grandpa" data-mood="tired"></div>
+    <div><span class="puff"></span><span class="puff"></span><span class="puff"></span></div>
+  </div>
+  <p class="note src">气泡中的话为门诊常见主诉的典型化表达，不对应具体患者。</p>
+</section>
+
+<!-- 3 3D 肺 -->
+<section class="slide dark" id="s3" data-title="3D 演示：一次呼吸里发生了什么">
+  <div class="hd"><p class="tag">动态演示 · 可拖动旋转</p><h2>一次呼吸里发生了什么</h2></div>
+  <div id="lungwrap" data-m="normal"><div id="lung" class="lung3d"></div></div>
+  <div class="side">
+    <div id="modes" role="group" aria-label="切换状态"><button class="sel" data-m="normal">正常</button><button data-m="asthma">哮喘发作</button><button data-m="copd">慢阻肺</button></div>
+    <h3 id="mt">正常呼吸</h3>
+    <p id="md">气道通畅，吸气时气流抵达末端肺泡，呼气时肺弹性回缩把气体顺畅排出，吸呼对称、回到基线。</p>
+    <div class="ctl"><label for="rate">呼吸节律</label><input id="rate" type="range" min="0.12" max="0.5" step="0.01" value="0.24"><button id="rot">恢复自动旋转</button></div>
+    <canvas id="vt" aria-label="肺容积随时间变化示意曲线"></canvas>
+    <div class="vtl"><span>肺容积 — 时间（示意）</span><span>虚线：呼气末基线</span></div>
+    <p class="note" style="margin-top:14px">程序化生成的教学示意模型（肺、支气管树、肺泡与气流粒子），非解剖比例，曲线非患者数据。</p>
+  </div>
+</section>
+
+<!-- 4 病理横断面 -->
+<section class="slide c" id="s4" data-title="哮喘与慢阻肺：气道里的变化">
+  <div class="hd"><p class="tag">慢病机制 · 动态示意</p><h2>同样是喘，气道里的故事不一样</h2></div>
+  <div class="bd">
+    <div class="pan">
+      <div class="p n rv">
+        <svg viewBox="0 0 360 300" aria-label="正常气道横断面示意">
+          <circle cx="180" cy="150" r="140" fill="#f6d5cc"/><circle cx="180" cy="150" r="112" fill="none" stroke="#dc8e7c" stroke-width="6"/>
+          <circle cx="180" cy="150" r="104" fill="#fbe6e0"/><circle cx="180" cy="150" r="92" fill="#10233b"/>
+          <circle cx="180" cy="150" r="94" fill="none" stroke="#f3b2a2" stroke-width="7" stroke-dasharray="2 7"/>
+          <g class="flow" fill="#7fe0d8"><circle cx="180" cy="120" r="5"/><circle cx="180" cy="150" r="6" style="animation-delay:.6s"/><circle cx="180" cy="180" r="5" style="animation-delay:1.2s"/><circle cx="180" cy="100" r="4" style="animation-delay:1.8s"/><circle cx="180" cy="200" r="4" style="animation-delay:.9s"/></g>
+        </svg>
+        <h3>正常气道</h3><p>管腔通畅、黏膜光滑，纤毛协助清除分泌物，气流进出无阻。</p>
+      </div>
+      <div class="p a rv" style="--d:.12s">
+        <svg viewBox="0 0 360 300" aria-label="哮喘发作时气道横断面示意">
+          <circle cx="180" cy="150" r="140" fill="#f6d5cc"/>
+          <circle class="sq" cx="180" cy="150" r="112" fill="none" stroke="#c9533c" stroke-width="18"/>
+          <circle class="sq" cx="180" cy="150" r="100" fill="#f1a796"/>
+          <g fill="#9b5aa6"><circle cx="128" cy="110" r="6"/><circle cx="232" cy="118" r="6"/><circle cx="118" cy="182" r="6"/><circle cx="238" cy="190" r="6"/><circle cx="180" cy="80" r="6"/><circle cx="182" cy="224" r="6"/><circle cx="150" cy="96" r="5"/><circle cx="212" cy="206" r="5"/></g>
+          <g class="sq"><circle cx="180" cy="150" r="46" fill="#10233b"/><path d="M146 136 q8 -14 20 -6 q-4 14 -20 6z M206 168 q12 -2 14 10 q-14 6 -14 -10z" fill="#ead36f"/></g>
+          <g class="flow" fill="#ffb39f"><circle cx="180" cy="148" r="4"/><circle cx="180" cy="160" r="3" style="animation-delay:1.2s"/></g>
+        </svg>
+        <h3>哮喘发作</h3><p>平滑肌痉挛、黏膜水肿、黏液栓与炎症细胞浸润，管腔骤然变窄。气流受限<b>多为可逆</b>，规律抗炎是控制关键。</p>
+      </div>
+      <div class="p c rv" style="--d:.24s">
+        <svg viewBox="0 0 360 300" aria-label="慢阻肺肺泡破坏示意" id="alv"></svg>
+        <h3>慢阻肺</h3><p>肺泡壁破坏、融合成大泡，弹性回缩下降，呼气时小气道塌陷，气体陷闭。气流受限<b>持续存在</b>，吸烟是主要危险因素。</p>
+      </div>
+    </div>
+    <p class="why rv" style="--d:.4s">所以肺功能、规范用药、戒烟、肺康复与长期随访，必须连成一条线来做。<span>示意图按病理机制绘制，非比例；慢阻肺诊断以吸入支气管扩张剂后 FEV₁/FVC &lt; 0.70 为依据（GOLD）。</span></p>
+  </div>
+</section>
+
+<!-- 5 患者旅程 -->
+<section class="slide c" id="s5" data-title="问题导向：患者全程中的断点">
+  <div class="hd"><p class="tag">问题导向 · 点击任一环节</p><h2>跟着一位患者走一遍：断点在哪里</h2></div>
+  <div class="bd">
+    <div class="road">
+      <svg viewBox="0 0 1408 60" preserveAspectRatio="none" aria-hidden="true"><path d="M20 30 C 250 -10, 450 70, 700 30 S 1150 -10, 1390 30" stroke="#b9d3e6" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="2 18"/></svg>
+      <div id="walker"><div data-char="grandpa"></div></div>
+      <div id="jn"></div>
+    </div>
+    <div id="jp"></div>
+    <p class="note" style="position:absolute;left:0;bottom:-6px">“患者心声”为典型化表达；“已有基础”与“建设举措”均摘自汇报原稿。筛—评—诊—治—康—管为本组慢病全程管理链条。</p>
+  </div>
+</section>
+
+<!-- 6 汇报定位 -->
+<section class="slide c" id="s6" data-title="会议背景、汇报定位与框架">
+  <div class="hd"><p class="tag">开篇</p><h2>会议背景与汇报定位<small>请专家把方向定准、路径定实</small></h2></div>
+  <div class="bd">
+    <div class="grid" style="grid-template-columns:1fr 1fr">
+      <div class="card rv"><h3>会议缘起</h3><ul class="dots"><li>专家来院指导，召开学科发展会</li><li>围绕重点专科创建，研讨四大中心</li><li>请专家把方向定准、路径定实</li></ul></div>
+      <div class="card rv" style="--d:.1s"><h3>本次汇报定位</h3><ul class="dots"><li>汇报现有工作与下一步计划</li><li>三部分：基础、规划、目标</li><li>对照创建要点，便于专家指正</li></ul></div>
+    </div>
+    <p class="rv" style="--d:.2s;font-size:20px;font-weight:700;margin:30px 0 14px">科室四大中心建设格局</p>
+    <div class="four rv" style="--d:.25s"><div>呼吸危重症组</div><div class="me">气道慢病组（本次汇报）</div><div>肿瘤介入组</div><div>肺血管、间质病组</div></div>
+    <div class="three-p" style="margin-top:34px">
+      <div class="pt rv" style="--d:.35s"><span class="n">01</span><div><h3 style="font-size:24px">目前简要工作汇报</h3><p class="note" style="font-size:18px">工作主线、成果、临床科研、短板</p></div></div>
+      <div class="pt rv" style="--d:.45s"><span class="n">02</span><div><h3 style="font-size:24px">学组建设规划</h3><p class="note" style="font-size:18px">五方向、人员梯队、资金保障</p></div></div>
+      <div class="pt rv" style="--d:.55s"><span class="n">03</span><div><h3 style="font-size:24px">气道慢病组建设目标</h3><p class="note" style="font-size:18px">分年目标、推进顺序、请示事项</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 六项指标 -->
+<section class="slide c" id="s7" data-title="对标：国家临床重点专科遴选指标">
+  <div class="hd"><p class="tag">对标</p><h2>六项一级指标，逐条对照<small>依据：《“十四五”国家临床专科能力建设规划》</small></h2></div>
+  <div class="bd">
+    <div class="six">
+      <div class="card rv"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#1f6fb2" stroke-width="2"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/></svg><span class="k">01</span><h3>地方投入与政策保障</h3><p>投入、政策、长效机制</p></div>
+      <div class="card rv" style="--d:.08s"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#1f6fb2" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span class="k">02</span><h3>医院管理情况</h3><p>规划、资金、软硬件支持</p></div>
+      <div class="card rv" style="--d:.16s"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#17a39c" stroke-width="2"><path d="M12 3v18M7 8c-3 2-3 9 0 11M17 8c3 2 3 9 0 11"/></svg><span class="k">03</span><h3>专科建设与服务</h3><p>亚专科、技术特色、服务能力</p></div>
+      <div class="card rv" style="--d:.24s"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#17a39c" stroke-width="2"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg><span class="k">04</span><h3>技术突破与创新</h3><p>科研项目、人工智能、新技术</p></div>
+      <div class="card rv" style="--d:.32s"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#e8603f" stroke-width="2"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M14 20c0-3 2-5 4-5s3 1 3 3"/></svg><span class="k">05</span><h3>人才队伍建设</h3><p>梯队结构、带头人与骨干</p></div>
+      <div class="card rv" style="--d:.4s"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#e8603f" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="10.5" stroke-dasharray="2 3"/></svg><span class="k">06</span><h3>专业影响力</h3><p>医疗辐射、指南规范、质控、任职</p></div>
+    </div>
+    <p class="rv note" style="--d:.5s;margin-top:28px;font-size:18px">以下每一部分，都会标出对应的一级指标，方便专家逐条对照。</p>
+  </div>
+</section>
+
+<!-- 8 主线 -->
+<section class="slide c" id="s8" data-title="学组定位与工作主线">
+  <div class="hd"><p class="tag">第一部分 · 工作基础与现状</p><h2>学组定位与工作主线</h2></div>
+  <div class="bd">
+    <div class="grid" style="grid-template-columns:1fr 1fr;margin-bottom:34px">
+      <div class="card rv"><h3>工作主线</h3><p>紧扣国家重点专科建设主线，统筹临床、教学、科研，五个方向持续做深，把短板找出来。</p></div>
+      <div class="card rv" style="--d:.1s"><h3>管理链条</h3><p>慢病全程管理：筛—评—诊—治—康—管，覆盖高危筛查至长期随访。</p></div>
+    </div>
+    <div class="chain rv" style="--d:.2s">
+      <div class="st"><b>筛</b><span>高危筛查</span></div><div class="ar"></div>
+      <div class="st"><b>评</b><span>功能评估</span></div><div class="ar"></div>
+      <div class="st"><b>诊</b><span>规范诊断</span></div><div class="ar"></div>
+      <div class="st"><b>治</b><span>规范治疗</span></div><div class="ar"></div>
+      <div class="st"><b>康</b><span>肺康复</span></div><div class="ar"></div>
+      <div class="st"><b>管</b><span>长期随访</span></div>
+    </div>
+    <div class="dirs" style="margin-top:36px">
+      <div class="card rv" style="--d:.3s"><h3>气道慢病</h3><p>慢阻肺 / 哮喘</p></div>
+      <div class="card rv" style="--d:.36s"><h3>睡眠疾病</h3><p>筛查与诊疗</p></div>
+      <div class="card rv" style="--d:.42s"><h3>烟草依赖</h3><p>戒烟门诊</p></div>
+      <div class="card rv" style="--d:.48s"><h3>肺功能</h3><p>检查与质控</p></div>
+      <div class="card rv" style="--d:.54s"><h3>肺康复</h3><p>床旁起步</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 成果 -->
+<section class="slide c" id="s9" data-title="2026 年度核心成果与佐证（一）">
+  <div class="hd"><p class="tag">第一部分 · 工作基础与现状</p><h2>2026 年度核心成果<small>佐证材料（一）：指南参编与专家组成员</small></h2></div>
+  <div class="bd">
+    <div class="grid" style="grid-template-columns:repeat(4,1fr)">
+      <div class="card rv"><p class="big"><span class="num" data-to="6">6</span><small>期</small></p><h3 style="margin-top:12px">慢病康复系列视频</h3><p class="note">可复用宣教素材</p></div>
+      <div class="card rv" style="--d:.08s"><p class="big"><span class="num" data-to="1">1</span><small>部</small></p><h3 style="margin-top:12px">数字戒烟技术临床应用指南</h3><p class="note">刊于《中华结核和呼吸杂志》</p></div>
+      <div class="card rv" style="--d:.16s"><p class="big" style="color:var(--teal)">高阶</p><h3 style="margin-top:12px">全国肺功能质控行动</h3><p class="note">省级选拔进入全国高阶</p></div>
+      <div class="card rv" style="--d:.24s"><p class="big"><span class="num" data-to="1">1</span><small>项</small></p><h3 style="margin-top:12px">组团式医学援藏项目</h3><p class="note">自治区自然科学基金立项</p></div>
+    </div>
+    <div class="ev rv" style="--d:.35s;margin-top:22px;height:300px">
+      <figure style="flex:1.25"><img class="zoom" src="assets/cert.jpg" alt="肺功能质控突出贡献单位证书" data-cap="佐证（三）：全国肺功能检查质量控制能力提升行动 · 肺功能质控突出贡献单位 · 2026 年 11 月"><figcaption>肺功能质控突出贡献单位 · 2026 年 11 月</figcaption></figure>
+      <figure style="flex:.62"><img class="zoom" src="assets/guide.jpg" alt="数字戒烟技术临床应用指南首页" data-cap="《数字戒烟技术临床应用指南（2026 年版）》中华结核和呼吸杂志 2026, 49(9): 945–956" style="object-position:top"><figcaption>《数字戒烟技术临床应用指南（2026 年版）》</figcaption></figure>
+      <figure style="flex:1.2"><img class="zoom" src="assets/guide-experts.jpg" alt="指南外审专家组名单节选" data-cap="外审专家组名单节选（指南第 953 页），红框处为汇报人" style="object-fit:contain;background:#fff"><figcaption>外审专家组：王宝锋（陕西省宝鸡市中心医院呼吸与危重症医学科），名单见指南第 953 页<br>中华结核和呼吸杂志 2026, 49(9): 945–956</figcaption></figure>
+    </div>
+    <p class="rv note" style="--d:.45s;margin-top:12px">成果结构 — 行业：国家级指南 1 部 ｜ 辐射：市级培训会 ｜ 质控：全国高阶赛段 ｜ 科研：援藏课题。点击图片可放大查看原件。</p>
+  </div>
+</section>
+
+<!-- 10 临床 -->
+<section class="slide c" id="s10" data-title="临床工作：气道慢病、肺功能、烟草依赖、睡眠">
+  <div class="hd"><p class="tag">第一部分 · 工作基础与现状</p><h2>临床工作：四个方向的进展</h2></div>
+  <div class="bd">
+    <div class="grid" style="grid-template-columns:1.15fr 1fr">
+      <div class="card rv"><h3 style="color:var(--sea)">气道慢病与肺功能</h3>
+        <div class="grid" style="grid-template-columns:1fr 1fr;gap:16px 26px;margin-top:10px">
+          <div><p style="font-weight:700;color:var(--ink)">01 主办市级培训会</p><p>提升基层规范诊疗</p></div>
+          <div><p style="font-weight:700;color:var(--ink)">02 肺功能质控进阶</p><p>全国肺功能质控进入高阶赛段（全国肺功能质控突出贡献单位）</p></div>
+          <div><p style="font-weight:700;color:var(--ink)">03 患者宣教素材</p><p>康复视频 6 期、科普视频 10 集</p></div>
+          <div><p style="font-weight:700;color:var(--ink)">04 世界慢阻肺日系列活动</p><p>11·18 两院区义诊与患教</p></div>
+        </div>
+      </div>
+      <div class="grid" style="gap:18px">
+        <div class="card rv" style="--d:.1s"><h3 style="color:var(--coral)">烟草依赖</h3><ul class="dots"><li>5·31 世界无烟日主题宣传</li><li>市级、科内戒烟培训各 1 次</li><li>参编《数字戒烟技术临床应用指南》</li></ul></div>
+        <div class="card rv" style="--d:.2s"><h3 style="color:var(--teal)">睡眠疾病</h3><ul class="dots"><li>省睡眠年会大会发言</li><li>华佗工程全国睡眠病例菁英赛优胜奖（张华）</li></ul></div>
+      </div>
+    </div>
+    <div class="grid rv" style="--d:.3s;grid-template-columns:repeat(3,1fr);margin-top:22px">
+      <div class="card" style="display:flex;align-items:baseline;gap:16px"><p class="big"><span class="num" data-to="92">92</span><small>例</small></p><p>多导睡眠监测（PSG）</p></div>
+      <div class="card" style="display:flex;align-items:baseline;gap:16px"><p class="big"><span class="num" data-to="517">517</span><small>例</small></p><p>便携过筛试验</p></div>
+      <div class="card" style="display:flex;align-items:baseline;gap:16px"><p class="big"><span class="num" data-to="8">8</span><small>例</small></p><p>压力滴定</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 科研教学 -->
+<section class="slide c" id="s11" data-title="科研与教学 · 援藏课题佐证（二）">
+  <div class="hd"><p class="tag">第一部分 · 工作基础与现状</p><h2>科研与教学<small>佐证材料（二）：援藏课题立项与任务书</small></h2></div>
+  <div class="bd">
+    <div class="grid" style="grid-template-columns:1.25fr 1fr;height:100%">
+      <div>
+        <div class="card rv"><h3>科研：组团式医学援藏项目 · 自治区自然科学基金 1 项</h3>
+          <dl class="kv" style="margin:12px 0 0">
+            <dt>项目编号</dt><dd>XZZR202402006(W)</dd>
+            <dt>项目名称</dt><dd>藏药玛诺西汤散联合经鼻高流量湿化氧疗治疗超高海拔地区急性高原性肺水肿的临床疗效观察</dd>
+            <dt>承担单位</dt><dd>改则县人民医院、宝鸡市中心医院</dd>
+            <dt>项目负责人</dt><dd>王宝锋</dd>
+            <dt>起止年月</dt><dd>2024 年 10 月至 2026 年 10 月</dd>
+            <dt>当前进度</dt><dd><span class="chip t">数据统计与论文阶段，准备结题</span></dd>
+          </dl></div>
+        <div class="card rv" style="--d:.15s;margin-top:18px"><h3>教学：各级带教任务</h3><p>规培医师带教 · 临床见习大课带教 · 全科医师转岗培训等</p></div>
+        <p class="rv note" style="--d:.25s;margin-top:14px">对应指标：技术突破与创新、人才队伍建设</p>
+      </div>
+      <div class="ev rv" style="--d:.2s;height:600px">
+        <figure style="flex:1"><img class="zoom" src="assets/xz-cover.jpg" alt="援藏项目计划任务书封面" data-cap="任务书封面 · 项目负责人：王宝锋（原件照片存档备查）"><figcaption>任务书封面</figcaption></figure>
+        <figure style="flex:1"><img class="zoom" src="assets/xz-sign.jpg" alt="任务书签订各方意见页" data-cap="签订各方意见：本人签名与三枚公章（原件照片存档备查）"><figcaption>签订各方意见（含签名与公章）</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 短板 -->
+<section class="slide c" id="s12" data-title="现有基础对标与短板分析">
+  <div class="hd"><p class="tag">第一部分 · 工作基础与现状</p><h2>直面短板：现有基础对标</h2></div>
+  <div class="bd">
+    <div class="grid" style="grid-template-columns:1.35fr 1fr;gap:34px">
+      <table class="t rv">
+        <tr><th>维度</th><th>基础</th><th>评价</th></tr>
+        <tr><td>亚专科建设</td><td>五大方向成型</td><td><span class="chip">较实</span></td></tr>
+        <tr><td>专业影响力</td><td>国家级指南 1 部</td><td><span class="chip t">亮点</span></td></tr>
+        <tr><td>质控中心工作</td><td>全国高阶赛段</td><td><span class="chip">较实</span></td></tr>
+        <tr><td>技术突破</td><td>列入来年计划</td><td><span class="chip s">待落地</span></td></tr>
+        <tr><td>人才梯队建设</td><td>申报 8 人</td><td><span class="chip s">起步</span></td></tr>
+        <tr class="hl"><td>病种质控</td><td>起步、专病库待建</td><td><span class="chip c">短板</span></td></tr>
+      </table>
+      <div>
+        <p class="rv" style="--d:.15s;font-size:22px;font-weight:900;color:var(--coral);margin-bottom:16px">主要短板</p>
+        <div class="grid" style="grid-template-columns:1fr 1fr;gap:14px">
+          <div class="card pop-in" style="--d:.25s;background:#fff5f2"><h3 style="color:#c2452a;margin:0">戒烟申报</h3></div>
+          <div class="card pop-in" style="--d:.35s;background:#fff5f2"><h3 style="color:#c2452a;margin:0">肺康复</h3></div>
+          <div class="card pop-in" style="--d:.45s;background:#fff5f2"><h3 style="color:#c2452a;margin:0">信息化</h3></div>
+          <div class="card pop-in" style="--d:.55s;background:#fff5f2"><h3 style="color:#c2452a;margin:0">课题与专病库</h3></div>
+        </div>
+        <div class="card rv" style="--d:.65s;margin-top:22px;background:#13263d;color:#fff"><p style="color:#fff;font-family:var(--serif);font-size:30px;font-weight:900;line-height:1.5">先补短板，<br>再强特色，<br>后出成果。</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 规划总体思路 -->
+<section class="slide c" id="s13" data-title="学组建设规划：总体思路">
+  <div class="hd"><p class="tag">第二部分 · 学组建设规划</p><h2>总体思路：方向、人员、经费</h2></div>
+  <div class="bd">
+    <div class="card rv" style="text-align:center;background:#13263d;color:#fff;padding:18px"><p style="color:#fff;font-size:24px;font-weight:700">工作主线：对标国家临床重点专科创建 · 五个方向分头推进 · 从筛查到随访的全链条</p></div>
+    <div class="dirs" style="margin-top:22px">
+      <div class="card rv" style="--d:.1s"><h3>气道慢病</h3><p style="color:var(--sea);font-weight:700">全流程智能化</p></div>
+      <div class="card rv" style="--d:.16s"><h3>睡眠疾病</h3><p style="color:var(--sea);font-weight:700">扩大诊治范围</p></div>
+      <div class="card rv" style="--d:.22s"><h3>烟草依赖</h3><p style="color:var(--sea);font-weight:700">向院外延伸</p></div>
+      <div class="card rv" style="--d:.28s"><h3>肺功能</h3><p style="color:var(--sea);font-weight:700">质控与培训</p></div>
+      <div class="card rv" style="--d:.34s"><h3>肺康复</h3><p style="color:var(--sea);font-weight:700">床旁规范起步</p></div>
+    </div>
+    <div class="grid" style="grid-template-columns:repeat(3,1fr);margin-top:22px">
+      <div class="card rv" style="--d:.4s;border-top:5px solid var(--teal)"><h3>外出学习</h3><p>按方向分批派出</p></div>
+      <div class="card rv" style="--d:.46s;border-top:5px solid var(--sea)"><h3>发展资金</h3><p>分类规划、专项预算</p></div>
+      <div class="card rv" style="--d:.52s;border-top:5px solid var(--coral)"><h3>科室支持</h3><p>时间、绩效、设备</p></div>
+    </div>
+    <div class="grid rv" style="--d:.6s;grid-template-columns:1fr 1fr;margin-top:22px">
+      <p style="font-size:19px"><b>安排原则：</b>按板块与资历安排；回来科内讲一次</p>
+      <p style="font-size:19px"><b>资金原则：</b>额度以批复为准；建台账、专款专用</p>
+    </div>
+  </div>
+</section>
+
+<!-- 14 方向一二三 -->
+<section class="slide c" id="s14" data-title="建设方向（一）：气道慢病、睡眠、烟草依赖">
+  <div class="hd"><p class="tag">第二部分 · 学组建设规划</p><h2>建设方向（一）：目标与举措</h2></div>
+  <div class="bd">
+    <div class="grid" style="grid-template-columns:repeat(3,1fr)">
+      <div class="card rv" style="border-top:6px solid var(--sea)"><h3 style="font-size:28px">方向一 · 气道慢病</h3>
+        <p class="note" style="margin:6px 0 2px">现有基础</p><p>规范管理；市级培训会；慢阻肺日；科普 10 集</p>
+        <p class="note" style="margin:14px 0 2px">建设举措</p><ul class="dots"><li>慢病管理软件落地，全流程智能化</li><li>建专病库与随访台账</li><li>系列化宣教，扩大覆盖面</li></ul>
+        <p class="note" style="margin:14px 0 2px">阶段目标</p><p style="font-weight:700;color:var(--ink)">形成可推广的慢病管理路径</p>
+        <p style="margin-top:12px"><span class="chip">专科建设与服务</span> <span class="chip">技术突破与创新</span></p></div>
+      <div class="card rv" style="--d:.12s;border-top:6px solid var(--teal)"><h3 style="font-size:28px">方向二 · 睡眠疾病</h3>
+        <p class="note" style="margin:6px 0 2px">现有基础</p><p>PSG 92、过筛 517、滴定 8 例；年会发言、病例赛优胜奖</p>
+        <p class="note" style="margin:14px 0 2px">建设举措</p><ul class="dots"><li>扩大诊治范围与区域影响</li><li>完善筛查至随访链条</li><li>与戒烟、慢病管理交叉协作</li></ul>
+        <p class="note" style="margin:14px 0 2px">阶段目标</p><p style="font-weight:700;color:var(--ink)">建成规范化睡眠诊疗单元</p>
+        <p style="margin-top:12px"><span class="chip t">专科建设与服务</span></p></div>
+      <div class="card rv" style="--d:.24s;border-top:6px solid var(--coral)"><h3 style="font-size:28px">方向三 · 烟草依赖</h3>
+        <p class="note" style="margin:6px 0 2px">现有基础</p><p>参编数字戒烟指南；门诊、无烟日宣传</p>
+        <p class="note" style="margin:14px 0 2px">建设举措</p><ul class="dots"><li>戒烟向院外延伸、单位干预</li><li>推广指南落地，扩大门诊影响</li><li>补齐外出申报短板，培养骨干</li></ul>
+        <p class="note" style="margin:14px 0 2px">阶段目标</p><p style="font-weight:700;color:var(--ink)">形成院内诊疗 + 院外干预模式</p>
+        <p style="margin-top:12px"><span class="chip c">专业影响力（指南、辐射）</span></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 15 方向四五 -->
+<section class="slide c" id="s15" data-title="建设方向（二）：肺功能、肺康复">
+  <div class="hd"><p class="tag">第二部分 · 学组建设规划</p><h2>建设方向（二）：肺功能 · 肺康复</h2></div>
+  <div class="bd">
+    <div class="grid" style="grid-template-columns:1fr 1fr 360px;align-items:start">
+      <div class="card rv" style="border-top:6px solid var(--sea)"><h3 style="font-size:28px">方向四 · 肺功能</h3>
+        <p class="note" style="margin:6px 0 2px">现有基础</p><p>全国肺功能质控高阶赛段、积极开展全市肺功能适宜技术推广</p>
+        <p class="note" style="margin:14px 0 2px">建设举措</p><ul class="dots"><li>所学要点做成一页纸，全科讲用</li><li>规范检查、质控常态化，建台账</li><li>参训人员承接基层培训</li></ul>
+        <p class="note" style="margin:14px 0 2px">阶段目标</p><p style="font-weight:700;color:var(--ink)">建成区域质控与培训支点</p>
+        <p style="margin-top:12px"><span class="chip">专业影响力</span> <span class="chip">人才队伍</span></p></div>
+      <div class="card rv" style="--d:.12s;border-top:6px solid var(--teal)"><h3 style="font-size:28px">方向五 · 肺康复</h3>
+        <p class="note" style="margin:6px 0 2px">现有基础</p><p>起步，已完成流程与任务拆分</p>
+        <p class="note" style="margin:14px 0 2px">建设举措</p><ul class="dots"><li>首期床旁 3 个动作，不建室不购设备</li><li>6 模块 18 项任务，各定 1 人</li><li>先跑通三张表流程，再谈扩展</li></ul>
+        <p class="note" style="margin:14px 0 2px">阶段目标</p><p style="font-weight:700;color:var(--ink)">4 周入组 ≥10 例，各有基线与复评</p>
+        <p style="margin-top:12px"><span class="chip t">专科建设与服务</span> <span class="chip t">病种质控</span></p></div>
+      <div class="rv" style="--d:.3s;position:relative;height:560px">
+        <div style="position:absolute;left:0;right:0;bottom:30px;height:150px;border-radius:20px;background:#dfeaf3"></div>
+        <div style="position:absolute;left:150px;bottom:60px;width:150px" data-char="grandma"></div>
+        <div style="position:absolute;left:10px;bottom:58px;width:150px" data-char="nurse" class="coach"></div>
+        <div class="card" style="position:absolute;left:0;right:0;top:10px;padding:18px 20px"><p style="font-family:var(--serif);font-weight:600;font-size:21px;color:var(--ink)">“阿姨，咱们先在床边练，<br>一个动作一个动作来。”</p></div>
+        <p class="note" style="position:absolute;left:0;bottom:0">床旁康复场景示意</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 16 人员资金 -->
+<section class="slide c" id="s16" data-title="外出学习、人员梯队与发展资金">
+  <div class="hd"><p class="tag">第二部分 · 学组建设规划</p><h2>外出学习与人员梯队 · 发展资金与科室支持</h2></div>
+  <div class="bd">
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:30px">
+      <div class="card rv"><h3>申报板块（人次）</h3>
+        <div class="bars">
+          <div class="row"><span>肺功能</span><div class="tr"><div class="fl" style="width:100%"></div></div><b>5</b></div>
+          <div class="row"><span>慢阻肺</span><div class="tr"><div class="fl" style="width:40%;--d:.1s"></div></div><b>2</b></div>
+          <div class="row"><span>哮喘</span><div class="tr"><div class="fl" style="width:40%;--d:.2s"></div></div><b>2</b></div>
+          <div class="row"><span>肺康复</span><div class="tr"><div class="fl" style="width:20%;--d:.3s"></div></div><b>1</b></div>
+          <div class="row"><span>睡眠</span><div class="tr"><div class="fl" style="width:20%;--d:.4s"></div></div><b>1</b></div>
+          <div class="row"><span>慢病综合管理</span><div class="tr"><div class="fl" style="width:20%;--d:.5s"></div></div><b>1</b></div>
+        </div>
+        <p style="font-weight:700;margin:16px 0 8px;color:var(--ink)">申报 8 人：医师 2、护理 3、待定 3</p>
+        <div class="stack"><div style="flex:2;background:var(--sea)">医师 2</div><div style="flex:3;background:var(--teal)">护理 3</div><div style="flex:3;background:#9fb0c2">待定 3</div></div>
+        <p style="font-weight:700;margin:14px 0 8px;color:var(--ink)">批次：2026 年 2 人、2027 年 4 人、待定 2 人</p>
+        <p class="note">安排原则：按板块与资历安排；回来科内讲一次 · 指标：人才队伍</p>
+      </div>
+      <div>
+        <div class="card rv" style="--d:.15s"><h3>发展资金规划</h3>
+          <table class="t" style="box-shadow:none;font-size:18px"><tr><th>类别</th><th>用途</th></tr>
+          <tr><td>人才培养</td><td>进修与短期培训</td></tr><tr><td>设备耗材</td><td>肺功能 / 睡眠 / 康复</td></tr><tr><td>信息化</td><td>慢病软件、专病库</td></tr><tr><td>科研学术</td><td>课题、论文、会议</td></tr><tr><td>教育质控</td><td>宣教、质控台账</td></tr></table></div>
+        <div class="grid" style="grid-template-columns:1fr 1fr;gap:16px;margin-top:16px">
+          <div class="card rv" style="--d:.25s"><p class="note">已测算部分</p><p class="big" style="font-size:44px">约 6—8 万元</p><p class="note" style="margin-top:6px">其中李蓉蓉培训 6000 元已明确</p></div>
+          <div class="card rv" style="--d:.32s"><p class="note">科室支持机制</p><p>专项预算、时间与绩效倾斜；场地设备、跨学科协作与分享平台</p></div>
+        </div>
+        <p class="rv note" style="--d:.4s;margin-top:12px">口径：额度以批复为准；建台账、专款专用 · 指标：投入保障、医院支持、资金管理</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 17 六维对照 -->
+<section class="slide c" id="s17" data-title="建设目标：六大维度对照">
+  <div class="hd"><p class="tag">第三部分 · 气道慢病组建设目标</p><h2>对标创建要点：六大维度对照</h2></div>
+  <div class="bd">
+    <table class="t rv">
+      <tr><th style="width:24%">一级维度</th><th>基础</th><th>规划举措</th><th>建设方向</th></tr>
+      <tr><td>地方投入与政策保障</td><td>外出学习已申报</td><td>分类资金规划</td><td>专项预算</td></tr>
+      <tr><td>医院管理 / 对专科支持</td><td>科室统筹推进</td><td>支持机制与台账</td><td>软硬件 + 制度</td></tr>
+      <tr><td>专科建设与服务</td><td>五大方向、市级培训</td><td>全链条规范管理</td><td>亚专科 + 单病种质控</td></tr>
+      <tr><td>技术突破与创新</td><td>援藏课题 1 项</td><td>互联网 + 慢病管理</td><td>人工智能 / 信息化</td></tr>
+      <tr><td>人才队伍建设</td><td>申报 8 人</td><td>分批派出 + 分享</td><td>骨干梯队</td></tr>
+      <tr><td>专业影响力</td><td>指南 1 部 · 质控高阶</td><td>院外延伸 + 基层培训</td><td>辐射能力 + 规范</td></tr>
+    </table>
+    <p class="rv note" style="--d:.2s;margin-top:18px;font-size:17px">指标来源：《“十四五”国家临床专科能力建设规划》附件 · 遴选指标体系 · 六大一级指标</p>
+  </div>
+</section>
+
+<!-- 18 路线图 -->
+<section class="slide c" id="s18" data-title="分期建设目标与路线图">
+  <div class="hd"><p class="tag">第三部分 · 气道慢病组建设目标</p><h2>分期建设目标与路线图</h2></div>
+  <div class="bd">
+    <div class="road3 rv">
+      <div class="stg"><div class="dot">2026</div><h3>打基础</h3><p>成果梳理、方向成型</p></div>
+      <div class="stg"><div class="dot">2027</div><h3>补短板</h3><p>信息化、肺康复、人员</p></div>
+      <div class="stg"><div class="dot" style="font-size:14px">2028—<br>2029</div><h3>强特色</h3><p>指南质控、区域辐射</p></div>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:30px">
+      <div class="card rv" style="--d:.15s;border-left:6px solid var(--teal)"><h3>近期目标（2027 年）</h3><ul class="dots"><li>慢病软件上线，建专病库与随访台账</li><li>五方向形成台账与规范流程</li><li>肺康复跑通流程，4 周入组 ≥10 例</li><li>首批外出学习；睡眠单元规范化</li></ul></div>
+      <div class="card rv" style="--d:.25s;border-left:6px solid var(--sea)"><h3>中期目标（3 年）</h3><ul class="dots"><li>指南、质控或科研取得突破</li><li>建成专病库与全程随访体系</li><li>戒烟向院外延伸，补齐申报短板</li><li>区域辐射与基层培训常态化</li></ul></div>
+    </div>
+    <div class="grid rv" style="--d:.35s;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px">
+      <div class="card" style="padding:16px 22px"><p style="font-weight:700;color:var(--ink)">服务与质量</p><p>规范管理率、随访完成率</p></div>
+      <div class="card" style="padding:16px 22px"><p style="font-weight:700;color:var(--ink)">能力与辐射</p><p>培训场次、质控覆盖</p></div>
+      <div class="card" style="padding:16px 22px"><p style="font-weight:700;color:var(--ink)">人才与成果</p><p>进修人次、指南课题产出</p></div>
+    </div>
+    <p class="rv note" style="--d:.4s;margin-top:10px">以上均为拟达目标值，非既成数据。</p>
+  </div>
+</section>
+
+<!-- 19 项目探讨 -->
+<section class="slide c" id="s19" data-title="项目探讨：请专家指导的五个问题">
+  <div class="hd"><p class="tag">项目探讨 · 点击展开讨论提示</p><h2>请专家指导的五个问题</h2></div>
+  <div class="bd" style="top:180px">
+    <div class="qa rv open"><button><i>01</i>亚专科方向的建设应该怎么去布局？</button><div class="ans"><ul><li>五个方向齐头并进，还是以气道慢病为主轴、其余方向配套？</li><li>睡眠、戒烟能否作为特色先行出成果？</li></ul></div></div>
+    <div class="qa rv" style="--d:.08s"><button><i>02</i>肺康复的起步与规范该怎么做？</button><div class="ans"><ul><li>首期床旁 3 个动作的入组标准与复评指标如何统一？</li><li>跑通“三张表”、4 周入组 ≥10 例之后，何时考虑建室与设备？</li></ul></div></div>
+    <div class="qa rv" style="--d:.16s"><button><i>03</i>如何尽快做好慢病信息化的建设？</button><div class="ans"><ul><li>慢病软件上线时，先接入哪些数据（肺功能、用药、随访）？</li><li>专病库与随访台账如何同时服务临床质控与科研课题？</li><li>智能随访助手能否分担随访人力？</li></ul></div></div>
+    <div class="qa rv" style="--d:.24s"><button><i>04</i>针对呼吸慢病学科建设、规范化管理，我们要派人去哪些医院进修学习？</button><div class="ans"><ul><li>肺功能、慢阻肺、哮喘、肺康复、睡眠、慢病综合管理六个板块，各对标哪类示范单位？</li><li>回科分享如何沉淀为制度与流程？</li></ul></div></div>
+    <div class="qa rv" style="--d:.32s"><button><i>05</i>戒烟指南、肺功能适宜技术推广、质控和科研的突破口在哪里？</button><div class="ans"><ul><li>数字戒烟指南能否在院内先做成落地示范？</li><li>肺功能适宜技术推广如何与市级质控中心工作结合？</li><li>援藏课题结题后，能否延续为系列研究？</li></ul></div></div>
+    <p class="rv note" style="--d:.4s;margin-top:8px">展开内容为汇报时引导讨论的提示问题，可按现场需要删改；推进原则：先补短板，再强特色，后出成果。</p>
+  </div>
+</section>
+
+<!-- 20 结束 -->
+<section class="slide" id="s20" data-title="汇报完毕，敬请指正">
+  <div class="sun"></div><div class="hill2"></div><div class="hill"></div>
+  <svg class="kite" viewBox="0 0 120 200" aria-hidden="true"><path d="M60 0 L100 50 L60 110 L20 50Z" fill="#5fc7c0"/><path d="M60 0 L60 110 M20 50 H100" stroke="#fff" stroke-width="3"/><path d="M60 110 q-20 30 0 50 t0 40" stroke="#7a8a99" stroke-width="2" fill="none"/></svg>
+  <div class="end">
+    <h2 class="rv">汇报完毕<br>敬请指正</h2>
+    <p class="rv" style="--d:.2s">让每一位慢病患者，<br>出了院也有人管，走得动、喘得匀。</p>
+  </div>
+  <p class="who rv" style="--d:.35s">国家临床重点专科 · 建设单位<br>宝鸡市呼吸内科专业医疗质量控制中心<br>宝鸡市中心医院 呼吸与危重症医学科　·　王宝锋　·　2026 年 12 月 5 日</p>
+  <div class="grp">
+    <div class="doc" data-char="doc"></div>
+    <div data-char="grandpa"></div>
+    <div class="nurse" data-char="nurse"></div>
+  </div>
+</section>
+
+</div>
+<div id="ui"><button id="mn" aria-label="目录">☰</button><button id="pv" aria-label="上一页">‹</button><span id="cnt">1 / 20</span><button id="nx" aria-label="下一页">›</button><button id="fs" aria-label="全屏">⛶</button></div>
+<nav id="menu" aria-label="目录"><ol></ol></nav>
+<div id="box" role="dialog" aria-label="图片放大"><img alt=""><p></p></div>
+<script>
+{ /* 慢阻肺肺泡示意：小肺泡 → 融合大泡 */
+  const s = document.getElementById('alv'); let h = '<g transform="translate(27,4) scale(.85)"><defs><clipPath id="cl"><circle cx="180" cy="150" r="138"/></clipPath></defs><circle cx="180" cy="150" r="140" fill="#f3e4cf"/><g clip-path="url(#cl)">';
+  for (let r = 0; r < 9; r++) for (let c = 0; c < 10; c++) {
+    const x = 20 + c * 36 + (r % 2) * 18, y = 10 + r * 34, d = Math.hypot(x - 190, y - 150);
+    h += `<circle cx="${x}" cy="${y}" r="15" fill="#fff8ef" stroke="#d6a77a" stroke-width="4" ${d < 80 ? 'class="melt"' : ''}/>`;
+  }
+  h += '<path class="bulla" d="M120 110 Q150 70 205 82 Q262 92 262 145 Q268 205 205 220 Q140 232 118 190 Q96 150 120 110Z" fill="#fff8ef" stroke="#c48a58" stroke-width="5"/></g></g>';
+  h += '<text x="180" y="296" text-anchor="middle" font-size="14" fill="#8a6a4a">肺泡壁破坏 → 融合成大泡</text>';
+  s.innerHTML = h;
+}
+</script>
+<script src="assets/three.min.js"></script>
+<script src="assets/lung.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

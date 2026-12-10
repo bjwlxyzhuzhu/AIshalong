@@ -12,9 +12,11 @@
 
 `dist/justice/`：政法版《与AI共事——监所工作的人工智能新实践》游戏化园区课件（three.js），首页“04 政法版”入口与展开菜单均已接通，页面二维码指向 https://salon.tokenone.work/justice/ 。
 
-`dist/medical/`：医疗卫生版《用—好AI与用好—AI，不止于WorkBuddy——呼吸健康场景下的智能体工作台》（宝鸡市中心医院呼吸科培训配套，含本地运行的脱敏网关演示、呼吸科智能体超市），首页“03·3 医疗卫生”入口与展开菜单均已接通。
+`dist/medical/`：医疗卫生版《用—好AI与用好—AI，不止于WorkBuddy——呼吸健康场景下的智能体工作台》（宝鸡市中心医院呼吸科培训配套，含本地运行的脱敏网关演示、呼吸科智能体超市），首页“03·3 医疗版”入口与展开菜单均已接通。
 
-`dist/customs/`：智慧海关版《用—好AI与用好—AI，不止于WorkBuddy——守住保密红线的智慧海关智能体协同》（宝鸡海关培训配套，含本地运行的拦截型合规网关演示、关员合规工具箱），首页“03·4 智慧海关”入口与展开菜单均已接通。
+`dist/customs/`、`dist/haiguan/`：海关相关课件文件仍保留在包内，但已于 2026-12-10 从首页“机关单位”入口与展开菜单中移除（机关单位现为政务版、狱警版、医疗版）。
+
+`dist/courseware/`：课件区。首页右上角“课件区”按钮弹出课件列表，列表读取 `dist/portal-assets/courseware.json`（每条：title、subtitle、category、tags、summary、speaker、date、pages、cover、url）。新增课件：把课件网页放进 `dist/courseware/<名称>/`，封面图放 `dist/portal-assets/courseware/`，再在 `courseware.json` 里追加一条即可。第一个课件为《气道慢病管理组学科建设专题汇报》（宝鸡市中心医院呼吸与危重症医学科，20 页交互网页，`dist/courseware/qidao-manbing/`）。
 
 `dist/imagegen/`：AI批量生图王（智能体作品）。上传提示词 Markdown → 先生成第一张 → 批量生成其余，3D 画廊展示、失败刷新重试、打包下载。接口固定转发到 TokenOne 中转站（`server/imagegen.js`，`/api/imagegen/*`），API Key 由使用者自填、服务器不保存。
 
@@ -46,7 +48,7 @@ docker run -d --name nexai-salon --restart unless-stopped -p 8080:80 -v /opt/sal
 ## 数字人与管理后台
 
 - 首页右下角为“朱丽叶老师数字分身”，头像在两张形象照中随机出现，对话通过 `/api/chat` 以流式方式调用 DeepSeek（OpenAI 兼容接口），回答前先检索记忆知识库。
-- 页面最下方“管理员登录”进入 `/admin/`：上传或粘贴课堂实录、讲座培训、企业沟通的文字稿（如千问录音纪要导出的文字，txt/md/srt/vtt），配置 DeepSeek 接入、数字人人设与每日对话上限、修改密码。
+- 页面最下方“管理员登录”进入 `/admin/`：上传或粘贴课堂实录、讲座培训、企业沟通的文字稿（如千问录音纪要导出的文字，txt/md/srt/vtt），也可直接上传 PDF、Word（.docx）文档，服务器用 pdfjs-dist / mammoth 自动提取正文入库（原文件不保留；扫描版 PDF 无文字层，需先做文字识别），配置 DeepSeek 接入、数字人人设与每日对话上限、修改密码。
 - 管理员初始密码：在 Portainer 环境变量里设置 `ADMIN_PASSWORD`；不设置则首次启动随机生成，打印在容器日志，并写入 `/opt/salon/admin-initial-password.txt`，首次登录后请修改。
 - 对话模型支持三种接入：DeepSeek 官方（https://api.deepseek.com）、TokenOne 中转站（NewAPI，https://token.agentone.work，自动补 /v1，可直接粘贴 `newapi_channel_conn` 连接串）、自定义 OpenAI 兼容接口；每种各存一套 Key，点“保存并启用”切换，“获取模型列表”可读取可用模型。
 - API Key 只保存在服务器 `/data/config.json`，界面只显示脱敏后的值，前端接口不返回 Key。
@@ -68,7 +70,7 @@ docker run -d --name nexai-salon --restart unless-stopped -p 8080:80 -v /opt/sal
 - 首页版本区为四组，悬停（电脑）或点按（手机）弹出二级菜单，展开菜单同样分组：
   - 01 教育系列：教育版、入学规划（美术设计）、前沿技术（计算机）、教师技能（外国语）、青少年科学探究建模大赛（后四项为外链）
   - 02 企业系列：工具培训（原企业版）、商业银行
-  - 03 机关单位：政务版、政法版
+  - 03 机关单位：政务版、狱警版、医疗版
   - 04 短视频：千阳果树、农技专班、畜牧专班（外链）
 - 首页右上角“智能体作品”按钮：教育系列作品墙的 10 个智能体（演示地址 + GitHub 源码）及“AI实验室安全仿真演练”（https://shiyanshi.app.tokenone.work/ ，附下载攻略 `dist/portal-assets/zhian-guide.pdf`）。
 - 首页右上角“讲师介绍”按钮弹出讲师简介（内容取自企业版讲师页，头像 `dist/portal-assets/lecturer-portrait.webp`）。
